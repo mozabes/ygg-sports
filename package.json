@@ -1,0 +1,31 @@
+{
+  "name": "@mozabes/ygg-sports",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The parts of ygg-nba, ygg-nfl, ygg-mlb and ygg-nhl that don't depend on the sport. TypeScript source, no build.",
+  "exports": {
+    ".": "./src/core/index.ts",
+    "./server": "./src/server/index.ts",
+    "./web": "./src/web/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.2.17",
+    "react": "^19.3.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.1.2"
+  }
+}
