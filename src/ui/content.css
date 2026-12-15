@@ -1,0 +1,31 @@
+/* Rules for the page content of the apps built on the stacked masthead (NBA, MLB, NHL), which
+   share their components' markup. ygg-nfl has its own versions and doesn't import this.
+   Import after layout.css. */
+
+/* "Following" dot, centred on the capitals. */
+.with-dot { display: inline-flex; align-items: center; gap: 0.35em; }
+.mine-dot { display: inline-block; flex: none; width: 0.4em; height: 0.4em; min-width: 8px; min-height: 8px; border-radius: 50%; background: var(--ygg-text-accent); }
+
+/* Feature cards: a heavy rule on top, like a box on the sports page. */
+.feature { padding-top: 24px; border-width: 2px 0 0; border-color: var(--ygg-text-strong); color: inherit; }
+.feature:hover { color: var(--ygg-text-accent); }
+
+/* Standings: rank column and "vs/at" stay a fixed width so names line up. */
+.seed { min-width: 1.5em; }
+.vs { min-width: 1.75em; }
+.narrow-copy { max-width: 46rem; }
+
+/* Settings: one line per team with hairlines between. */
+.team-grid { column-gap: 48px; }
+.team-cell { padding-block: 12px; border-bottom: 1px solid var(--ygg-surface-border-soft-color); }
+
+/* Game page: the scoreboard and the side-by-side team stats. */
+.scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(12px, 4vw, 40px); }
+.compare { width: auto; min-width: min(100%, 520px); margin-inline: auto; }
+.compare td { color: var(--ygg-text-muted); }
+.compare td:nth-child(2) { padding-inline: clamp(12px, 4vw, 40px); text-align: center; font-family: var(--ygg-font-sans); }
+.compare td:last-child, .compare th:last-child { text-align: right; }
+.compare .lead { font-weight: 600; color: var(--ygg-text-strong); }
+.video { width: 100%; max-width: 960px; margin-inline: auto; background: var(--ygg-surface-raised-color); }
+.video iframe { width: 100%; height: 100%; border: 0; }
+.plain-list { list-style: none; margin: 0; padding: 0; }

@@ -1,4 +1,4 @@
-import type { Broadcast } from '../core/watch';
+import type { WatchBroadcast as Broadcast } from '../core/watch';
 
 const names = (list: Broadcast[]) => [...new Set(list.map((b) => b.name))].join(' · ');
 

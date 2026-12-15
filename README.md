@@ -1,5 +1,7 @@
 # ygg-sports
 
-Shared, sport-independent code for ygg-nba, ygg-nfl, ygg-mlb and ygg-nhl: dates, the
-where-to-watch resolver, YouTube highlight sync and quota, and the browser prefs and theme stores.
+The sports app behind ygg-nba, ygg-nfl, ygg-mlb, ygg-nhl, ygg-ncaaf and ygg-mls: the server
+(SQLite store, ESPN reader, sync, scheduler, API), the web app (data hooks, pages, components,
+layout and CSS on ygg-ui), where-to-watch resolvers, YouTube highlights, prefs and themes. Each
+league app is a league config, its data functions, any layouts of its own and a theme stylesheet.
 TypeScript source, linked as a folder by each app. See `CLAUDE.md`.

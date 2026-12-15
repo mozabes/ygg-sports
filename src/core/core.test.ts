@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, easternDay, isDay } from './days';
-import { resolvePassWatch, type PassRules } from './watch';
+import { resolvePassWatch, resolveListedWatch, type PassRules } from './watch';
 
 describe('days', () => {
   it('uses the Eastern date', () => {
@@ -56,5 +56,32 @@ describe('resolvePassWatch', () => {
   it('says maybe when nothing is posted but the package would carry it', () => {
     expect(resolvePassWatch(game([]), { market: null, services: ['pass'] }, rules).status).toBe('maybe');
     expect(resolvePassWatch(game([]), { market: null, services: [] }, rules).status).toBe('none');
+  });
+});
+
+describe('resolveListedWatch', () => {
+  type S = 'apple' | 'tv';
+  const rules = {
+    classify: (name: string): { services: S[] } => ({ services: /apple/i.test(name) ? ['apple'] : /fox|fs1/i.test(name) ? ['tv'] : [] }),
+    everyGame: { service: 'apple' as const, label: 'Apple TV' },
+  };
+  const game = (names: string[]) => ({ home: 'NE', away: 'CLT', broadcasts: names.map((name) => ({ name, scope: 'national' as const })) });
+
+  it('offers each listed broadcast you can get', () => {
+    const r = resolveListedWatch(game(['FOX', 'Apple TV']), { market: null, services: ['tv', 'apple'] }, rules);
+    expect(r.status).toBe('watch');
+    expect(r.options.map((o) => o.label)).toEqual(['FOX', 'Apple TV']);
+  });
+  it('falls back to the league-wide service', () => {
+    const r = resolveListedWatch(game(['FS1']), { market: null, services: ['apple'] }, rules);
+    expect(r.options.map((o) => o.label)).toEqual(['Apple TV']);
+    expect(r.elsewhere).toEqual(['FS1']);
+  });
+  it('says maybe before listings when the league-wide service is on', () => {
+    expect(resolveListedWatch(game([]), { market: null, services: ['apple'] }, rules).status).toBe('maybe');
+    expect(resolveListedWatch(game([]), { market: null, services: ['tv'] }, rules).status).toBe('none');
+  });
+  it('says none when nothing you have carries it', () => {
+    expect(resolveListedWatch(game(['FOX']), { market: null, services: [] }, { classify: rules.classify }).status).toBe('none');
   });
 });

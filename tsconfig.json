@@ -14,7 +14,14 @@
     "esModuleInterop": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
-    "noEmit": true
+    "noEmit": true,
+    // ygg-ui is linked as a folder, so its types would find React in its own node_modules. Pin
+    // one copy (the apps pin theirs the same way).
+    "paths": {
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "csstype": ["./node_modules/csstype"]
+    }
   },
   "include": ["src"]
 }

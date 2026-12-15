@@ -1,0 +1,66 @@
+/*
+ * The playoff bracket (Bracket.tsx). Each round is a column of equal slots, half as many as the
+ * round before, so every matchup sits level with the middle of the two that fed it. The lines
+ * between rounds are drawn on the slots: a bracket shape out of each pair, a stub into the next.
+ * Narrow screens scroll the rounds sideways.
+ */
+.bracket-wrap { display: flex; flex-direction: column; gap: var(--ygg-spacing-4x-large); }
+.bracket-side { display: flex; flex-direction: column; gap: var(--ygg-spacing-large); }
+
+.bracket-scroll { overflow-x: auto; padding-bottom: var(--ygg-spacing-small); }
+.bracket {
+  --bk-gap: 2.75rem;
+  --bk-line: var(--ygg-card-border-color, var(--ygg-surface-border-soft-color));
+  display: grid;
+  grid-template-columns: repeat(var(--bk-rounds), minmax(15.5rem, 1fr));
+  column-gap: var(--bk-gap);
+  min-width: min-content;
+}
+.bracket-round { display: flex; flex-direction: column; min-width: 0; }
+.bracket-round-name { margin: 0 0 var(--ygg-spacing-small); text-transform: uppercase; letter-spacing: 0.08em; }
+.bracket-slots { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; }
+.bracket-slot { flex: 1; position: relative; display: flex; align-items: center; padding-block: var(--ygg-spacing-small); min-width: 0; }
+.bracket-slot > * { width: 100%; min-width: 0; }
+
+/* Out of each pair: down from the top one's middle, up from the bottom one's, to meet halfway. */
+.bracket-round:not(:last-child) .bracket-slot::after {
+  content: '';
+  position: absolute;
+  right: calc(var(--bk-gap) / -2);
+  width: calc(var(--bk-gap) / 2);
+  height: 50%;
+  border-right: 1px solid var(--bk-line);
+}
+.bracket-round:not(:last-child) .bracket-slot.is-top::after { top: 50%; border-top: 1px solid var(--bk-line); }
+.bracket-round:not(:last-child) .bracket-slot.is-bottom::after { bottom: 50%; border-bottom: 1px solid var(--bk-line); }
+/* One of a pair had a bye: the other fills the pair's height and runs straight across. */
+.bracket-slot.is-through, .bracket-slot.is-empty { flex: 2; }
+.bracket-round:not(:last-child) .bracket-slot.is-through::after { top: 50%; height: 0; border-right: 0; border-top: 1px solid var(--bk-line); }
+.bracket-round:not(:last-child) .bracket-slot.is-empty::after { display: none; }
+/* Into the next round. */
+.bracket-round:not(:first-child) .bracket-slot::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--bk-gap) / -2);
+  width: calc(var(--bk-gap) / 2);
+  top: 50%;
+  border-top: 1px solid var(--bk-line);
+}
+
+/* A reseeding league: no lines into a round until its matchups are set. */
+.bracket-round.no-out .bracket-slot::after, .bracket-round.no-in .bracket-slot::before { display: none; }
+
+.bracket-final { max-width: 22rem; }
+
+.bracket-match.is-live { border-color: var(--ygg-text-accent); }
+.bracket-team { display: grid; grid-template-columns: 1.75rem 24px minmax(0, 1fr) auto; align-items: center; gap: var(--ygg-spacing-small); min-height: 28px; }
+.bracket-seed { text-align: end; }
+.bracket-logo-empty { width: 24px; height: 24px; border-radius: 50%; border: 1px dashed var(--bk-line, var(--ygg-surface-border-soft-color)); }
+.bracket-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.bracket-team-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.bracket-wins { font-family: var(--ygg-font-mono); font-weight: 600; min-width: 1.5ch; text-align: end; }
+.bracket-team.won .bracket-team-name, .bracket-team.won .bracket-wins { color: var(--ygg-text-strong); }
+.bracket-team.lost .bracket-team-name, .bracket-team.lost .bracket-wins { color: var(--ygg-text-muted); font-weight: 400; }
+.bracket-foot { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bracket-foot > * { overflow-wrap: anywhere; }
+.bracket-name .mine-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ygg-text-accent); }
