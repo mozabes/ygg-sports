@@ -15,13 +15,14 @@ export function useNames() {
 /**
  * A team's logo at `size` px, with the version drawn for dark backgrounds under a dark theme.
  * Files: public/logos/<ABBR>.webp and <ABBR>-dark.webp (192 px, from ESPN's logo CDN), unless the
- * league says otherwise.
+ * league says otherwise. The height is set as well as the ratio: in a table cell Safari ignores the
+ * ratio when it sizes the image, which then overflows its frame and is cut off.
  */
 export function Logo({ abbr, size = 32 }: { abbr: string; size?: number }) {
   const league = useLeague();
   const { teamName } = useNames();
   const files = league.logo?.(abbr) ?? { src: `/logos/${abbr}.webp`, darkSrc: `/logos/${abbr}-dark.webp` };
-  return <Image src={files.src} darkSrc={files.darkSrc} alt={teamName(abbr)} fit="contain" ratio={1} width={size} height={size} style={{ width: size, flex: 'none' }} />;
+  return <Image src={files.src} darkSrc={files.darkSrc} alt={teamName(abbr)} fit="contain" ratio={1} width={size} height={size} style={{ width: size, height: size, flex: 'none' }} />;
 }
 
 /** The accent dot after a team you follow. */
