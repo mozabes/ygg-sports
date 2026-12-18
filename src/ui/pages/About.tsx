@@ -19,7 +19,7 @@ export function AboutPage() {
           <Section title="What this site does about it" size="medium"><Draft>{about.does}</Draft></Section>
           <Section title="Where the data comes from" size="medium"><Text>{about.sources}</Text></Section>
           <Text tone="muted">
-            Built with <Link href="https://mozabes.github.io/ygg-ui/">ygg-ui</Link>.
+            Built with <Link href="https://ygg-ui.mikeobrien.io/">ygg-ui</Link>.
           </Text>
         </Stack>
       </Container>

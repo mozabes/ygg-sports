@@ -30,7 +30,7 @@ export function SportsFooter({ highlightsFrom }: { highlightsFrom: string }) {
         </Stack>
       }
     >
-      Made by <Link href="https://mikeobrien.io">Mike O’Brien</Link> with <Link href="https://mozabes.github.io/ygg-ui/">ygg-ui</Link>.
+      Made by <Link href="https://mikeobrien.io">Mike O’Brien</Link> with <Link href="https://ygg-ui.mikeobrien.io/">ygg-ui</Link>.
     </SiteFooter>
   );
 }
