@@ -11,7 +11,7 @@ export function SettingsPage() {
   const theme = themes.useTheme();
 
   return (
-    <Stack gap="4xLarge">
+    <Stack gap="3xLarge">
       <PageHeader title="Settings" size="5xLarge" subtitle={<Text as="span" tone="muted">Saved in this browser only. No account needed.</Text>} />
 
       <Section title="Teams you follow" divider="heavy">

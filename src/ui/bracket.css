@@ -4,7 +4,7 @@
  * between rounds are drawn on the slots: a bracket shape out of each pair, a stub into the next.
  * Narrow screens scroll the rounds sideways.
  */
-.bracket-wrap { display: flex; flex-direction: column; gap: var(--ygg-spacing-4x-large); }
+.bracket-wrap { display: flex; flex-direction: column; gap: var(--ygg-spacing-3x-large); }
 .bracket-side { display: flex; flex-direction: column; gap: var(--ygg-spacing-large); }
 
 .bracket-scroll { overflow-x: auto; padding-bottom: var(--ygg-spacing-small); }

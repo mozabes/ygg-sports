@@ -10,7 +10,7 @@ function Draft({ children }: { children: string }) {
 export function AboutPage() {
   const { id, about } = useLeague();
   return (
-    <Stack gap="4xLarge">
+    <Stack gap="3xLarge">
       <PageHeader title="About this site" size="5xLarge" subtitle={<Text as="span" tone="muted">Why {id} exists.</Text>} />
       <Container size="small" centered={false} gutter={false}>
         <Stack gap="3xLarge">

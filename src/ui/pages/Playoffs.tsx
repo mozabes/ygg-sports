@@ -39,7 +39,7 @@ export function PlayoffsPage({ after }: { after?: ReactNode }) {
       : `${league.seasonLabel(data.season)} · times in ${zoneName()}`;
 
   return (
-    <Stack gap="4xLarge">
+    <Stack gap="3xLarge">
       <PageHeader
         title={cfg.title}
         size="5xLarge"

@@ -179,7 +179,7 @@ export function GamePage() {
   );
 
   return (
-    <Stack gap="4xLarge">
+    <Stack gap="3xLarge">
       <Stack gap="2xLarge">
         <Text size="small" mono tone="muted">
           {when && <>{when} · </>}

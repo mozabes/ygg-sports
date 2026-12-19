@@ -55,7 +55,7 @@ export function DayPage() {
   const lastDay = main.data?.lastDay;
 
   return (
-    <Stack gap="4xLarge">
+    <Stack gap="3xLarge">
       <PageHeader
         title={<Text as="span" size="inherit" tone={quiet ? 'accent' : 'inherit'}>{quiet ? `No games ${isToday ? league.days.today.toLowerCase() : formatLongDay(day)}` : dayTitle(day, league.days)}</Text>}
         size="5xLarge"
@@ -98,7 +98,7 @@ export function DayPage() {
       {/* The day before and after: beside every day (titled by weekday), or on today only. */}
       {(always || isToday) && (
         <Section divider={!quiet} aria-label="The day before and after">
-          <Grid minColumnWidth="30rem" gap="4xLarge">
+          <Grid minColumnWidth="30rem" gap="3xLarge">
             <Neighbor day={prev} title={isToday ? league.days.yesterday : formatWeekdayLong(prev)} games={before.data?.games ?? []} pending={before.isPending} />
             <Neighbor day={next} title={isToday ? league.days.tomorrow : formatWeekdayLong(next)} games={after.data?.games ?? []} pending={after.isPending} />
           </Grid>

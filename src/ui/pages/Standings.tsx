@@ -66,7 +66,7 @@ export function StandingsPage() {
   const rows = data?.rows ?? [];
   const sections = rows.length > 0 ? cfg.sections(rows, view) : [];
   return (
-    <Stack gap="4xLarge">
+    <Stack gap="3xLarge">
       <PageHeader
         title="The Standings"
         size="5xLarge"
@@ -88,7 +88,7 @@ export function StandingsPage() {
       {data && rows.length === 0 && <EmptyState title="No standings yet" description="The server saves them after its first sync." />}
       {sections.length > 0 && (
         <>
-          <Grid minColumnWidth={cfg.minSectionWidth ?? '100%'} gap="4xLarge">
+          <Grid minColumnWidth={cfg.minSectionWidth ?? '100%'} gap="3xLarge">
             {sections.map((sec, k) => (
               <Stack key={sec.title ?? k} gap="2xLarge">
                 {sec.title && <Heading level={2} size="3xLarge">{sec.title}</Heading>}

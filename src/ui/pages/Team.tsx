@@ -25,7 +25,7 @@ export function TeamPage() {
   const s = rows.find((r) => r.team === abbr);
 
   return (
-    <Stack gap="4xLarge">
+    <Stack gap="3xLarge">
       <PageHeader
         eyebrow={<Logo abbr={t.abbr} size={112} />}
         title={teamName(abbr)}

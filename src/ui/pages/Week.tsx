@@ -50,7 +50,7 @@ export function WeekPage() {
   ].filter(Boolean).join(' · ');
 
   return (
-    <Stack gap="4xLarge">
+    <Stack gap="3xLarge">
       <PageHeader
         title={weeks.weekName(w)}
         size="5xLarge"
