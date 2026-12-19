@@ -4,7 +4,7 @@
  * lookup, and hooks for what is its own: extra game fields, group names, and its standings row.
  */
 import { easternDay } from '../core/days';
-import type { Broadcast, BroadcastScope, Game, GameState, PlayerGroup, PlayerLine, StandingBase, TeamBox, WeekRef } from '../core/types';
+import type { Broadcast, BroadcastScope, Game, GameState, Odds, OddsSide, PlayerGroup, PlayerLine, StandingBase, TeamBox, WeekRef } from '../core/types';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- untyped upstream JSON, narrowed below */
 export type Json = any;
@@ -15,6 +15,36 @@ export const num = (v: unknown): number | null => {
   const n = Number(v);
   return v === undefined || v === null || v === '' || Number.isNaN(n) ? null : n;
 };
+
+/** The first sportsbook's odds on a competition. `home` and `away` are our abbreviations. */
+export function readOdds(comp: Json, home: string, away: string): Odds | null {
+  const o = ((comp.odds ?? []) as Json[]).find(Boolean);
+  if (!o) return null;
+  // A market that is closed for now says "OFF".
+  const price = (v: unknown) => (/^([+-]\d+|even)$/i.test(String(v ?? '')) ? String(v) : null);
+  const line = (v: unknown) => (/^([+-]?\d+(\.\d+)?|pk)$/i.test(String(v ?? '')) ? String(v) : null);
+  const side = (k: 'home' | 'away'): OddsSide => ({
+    line: line(o.pointSpread?.[k]?.close?.line),
+    linePrice: price(o.pointSpread?.[k]?.close?.odds),
+    moneyline: price(o.moneyline?.[k]?.close?.odds),
+  });
+  // "BUF -3" names the team by ESPN's abbreviation; use ours.
+  const [name = '', ...rest] = String(o.details ?? '').split(' ');
+  const espn = (k: 'home' | 'away') => comp.competitors?.find((c: Json) => c.homeAway === k)?.team?.abbreviation;
+  const ours = name === espn('home') ? home : name === espn('away') ? away : name;
+  const odds: Odds = {
+    book: String(o.provider?.name ?? ''),
+    favorite: !name || /^off$/i.test(name) ? null : [ours, ...rest].join(' '),
+    home: side('home'),
+    away: side('away'),
+    draw: price(o.moneyline?.draw?.close?.odds),
+    total: num(o.overUnder),
+    over: price(o.total?.over?.close?.odds),
+    under: price(o.total?.under?.close?.odds),
+  };
+  const any = odds.favorite ?? odds.total ?? odds.home.line ?? odds.home.moneyline ?? odds.away.moneyline;
+  return any === null ? null : odds;
+}
 
 /** A standings entry's stats, by name: `value` as a number (0 if missing), `shown` as displayed. */
 export interface StatReader {
@@ -133,10 +163,12 @@ export function createEspn<G extends Game, S extends StandingBase>(o: EspnOption
       note: o.note ? o.note(ev, comp) : (((comp.notes ?? []) as Json[]).map((n) => String(n.headline ?? '')).find(Boolean) ?? null),
       highlight: null,
     };
+    // Only before the start, so the stored odds stay the last pregame ones.
+    const odds = state === 'pre' ? readOdds(comp, home, away) : null;
     // A level final the source still gives to one side (penalties): keep who won.
     const decided = g.state === 'post' && g.homeScore !== null && g.homeScore === g.awayScore
       ? (h?.winner === true ? home : a?.winner === true ? away : undefined) : undefined;
-    return { ...g, ...(decided ? { winner: decided } : {}), ...(o.gameExtra?.(ev, comp, h, a) ?? {}) } as G;
+    return { ...g, ...(odds ? { odds } : {}), ...(decided ? { winner: decided } : {}), ...(o.gameExtra?.(ev, comp, h, a) ?? {}) } as G;
   }
 
   const events = (data: Json, week?: number) => ((data.events ?? []) as Json[]).map((e) => toGame(e, week)).filter((g): g is G => g !== null);

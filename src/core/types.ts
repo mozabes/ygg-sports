@@ -14,6 +14,29 @@ export interface Broadcast extends WatchBroadcast {
   kind: 'tv' | 'streaming';
 }
 
+/** A sportsbook's prices for one side. Prices are American ("-110", "+145"); null when not offered. */
+export interface OddsSide {
+  /** The spread ("-3.5"), and its price. */
+  line: string | null;
+  linePrice: string | null;
+  moneyline: string | null;
+}
+
+/** A game's odds before it starts. Kept as last seen once it has. */
+export interface Odds {
+  /** "DraftKings". */
+  book: string;
+  /** The favourite in short, as the sport quotes it: "BUF -3" (spread), "NJ -205" (moneyline). */
+  favorite: string | null;
+  home: OddsSide;
+  away: OddsSide;
+  /** The moneyline on a draw, for sports that have one. */
+  draw: string | null;
+  total: number | null;
+  over: string | null;
+  under: string | null;
+}
+
 export interface Game {
   id: string;
   season: number;
@@ -43,6 +66,8 @@ export interface Game {
   note: string | null;
   /** YouTube video id of the game's highlights, once posted. */
   highlight: string | null;
+  /** The last odds seen before the game started, when there were any. */
+  odds?: Odds;
   /** Who won a final the score doesn't settle (a penalty shootout), when the source says. */
   winner?: string;
 }
@@ -50,7 +75,7 @@ export interface Game {
 /** The fields every game has; anything else on a league's game is stored as its extras. */
 export const GAME_FIELDS = [
   'id', 'season', 'seasonType', 'week', 'start', 'day', 'home', 'away', 'homeScore', 'awayScore', 'state', 'detail',
-  'homeLines', 'awayLines', 'homeRecord', 'awayRecord', 'venue', 'broadcasts', 'note', 'highlight',
+  'homeLines', 'awayLines', 'homeRecord', 'awayRecord', 'venue', 'broadcasts', 'note', 'highlight', 'odds',
 ] as const;
 
 export interface Highlight {

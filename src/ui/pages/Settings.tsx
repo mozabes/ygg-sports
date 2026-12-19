@@ -1,9 +1,10 @@
-import { Checkbox, Container, Grid, PageHeader, Section, Select, Stack, Text, Toggle } from '@mozabes/ygg-ui';
+import { Checkbox, Container, Grid, PageHeader, Section, Select, Stack, Switch, Text, Toggle } from '@mozabes/ygg-ui';
 import { THEME_CHOICES } from '../../web/theme';
 import { TeamList } from '../components';
 import { useLeague } from '../league';
+import { ODDS_HELP } from '../odds';
 
-/** Followed teams, TV market, services and theme, saved in this browser. */
+/** Followed teams, TV market, services, odds and theme, saved in this browser. */
 export function SettingsPage() {
   const { prefs: store, watch, theme: themes } = useLeague();
   const prefs = store.usePrefs();
@@ -36,6 +37,10 @@ export function SettingsPage() {
             <Checkbox key={s.id} label={s.label} helpText={s.help} checked={prefs.services.includes(s.id)} onChange={() => store.toggleService(s.id)} />
           ))}
         </Grid>
+      </Section>
+
+      <Section title="Betting odds" divider="heavy">
+        <Switch label="Show pregame odds" helpText={ODDS_HELP} checked={prefs.odds} onChange={(e) => store.setPrefs({ odds: e.currentTarget.checked })} />
       </Section>
 
       <Section title="Theme" divider="heavy">

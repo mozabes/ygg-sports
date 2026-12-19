@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import type { WatchPrefs } from '../core/watch';
 
-/** Followed teams, TV market and services. Kept in this browser only: no accounts. */
+/** Followed teams, TV market, services and whether to show odds. Kept in this browser only: no accounts. */
 export interface Prefs<S extends string = string> extends WatchPrefs<S> {
   teams: string[];
+  /** Show pregame betting odds. */
+  odds: boolean;
 }
 
 /**
@@ -12,7 +14,7 @@ export interface Prefs<S extends string = string> extends WatchPrefs<S> {
  * real broadcast listings.
  */
 export function createPrefs<S extends string>(key: string) {
-  const DEFAULTS: Prefs<S> = { teams: [], market: null, services: [] };
+  const DEFAULTS: Prefs<S> = { teams: [], market: null, services: [], odds: true };
   let cache: Prefs<S> | null = null;
   const listeners = new Set<() => void>();
 

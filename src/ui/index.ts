@@ -5,6 +5,7 @@ export * from './DayNav';
 export * from './format';
 export * from './league';
 export * from './Masthead';
+export * from './odds';
 export * from './Bracket';
 export * from './pages/About';
 export * from './pages/Day';

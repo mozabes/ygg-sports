@@ -5,6 +5,7 @@ import type { Game } from '../core/types';
 import { listing } from '../web/listing';
 import { statusText, teamNames, winner } from './format';
 import { useLeague } from './league';
+import { OddsInline } from './odds';
 
 /** The league's team lookups: team(abbr), teamName ("Boston Celtics"), shortName ("Celtics"). */
 export function useNames() {
@@ -133,6 +134,7 @@ export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
         {line('away')}
         {line('home')}
       </Stack>
+      <OddsInline game={g} />
       <WatchBlock game={g} />
     </Card>
   );
@@ -168,6 +170,7 @@ export function GameRow({ game: g, label, compact = false }: { game: Game; label
     return (
       <Row href={`/games/${g.id}`} start={time} startWidth="4.75rem" align="start">
         <Matchup game={g} size="medium" />
+        <OddsInline game={g} />
         <WatchInline game={g} />
       </Row>
     );
@@ -182,7 +185,10 @@ export function GameRow({ game: g, label, compact = false }: { game: Game; label
       detailWidth={0.7}
       end={g.state === 'post' ? <Text as="span" size="xSmall" mono tone={g.highlight ? 'accent' : 'muted'}>{g.highlight ? '▶ Highlights' : 'Box'}</Text> : undefined}
     >
-      <Matchup game={g} size="large" />
+      <Stack gap="xSmall">
+        <Matchup game={g} size="large" />
+        <OddsInline game={g} />
+      </Stack>
     </Row>
   );
 }

@@ -6,6 +6,7 @@ import { useGame } from '../api';
 import { Logo, useNames, WatchBlock } from '../components';
 import { formatLongDay, startTime, statusText, winner } from '../format';
 import { useLeague } from '../league';
+import { OddsTable, useOdds } from '../odds';
 
 function PlayerTable({ group }: { group: PlayerGroup }) {
   const { game: cfg } = useLeague();
@@ -139,7 +140,12 @@ function Highlights({ g }: { g: GameDetail }) {
   );
 }
 
-/** One game: the scoreboard, where to watch, highlights, line score, box score, team stats, broadcasts. */
+function OddsSection({ game }: { game: GameDetail }) {
+  const odds = useOdds(game);
+  return odds && <Section title="Pregame odds" divider="heavy"><OddsTable game={game} odds={odds} /></Section>;
+}
+
+/** One game: the scoreboard, where to watch, highlights, odds, line score, box score, team stats, broadcasts. */
 export function GamePage() {
   const league = useLeague();
   const cfg = league.game;
@@ -201,6 +207,8 @@ export function GamePage() {
           <Highlights g={g} />
         </Section>
       )}
+
+      <OddsSection game={g} />
 
       {g.state !== 'pre' && g.homeLines.length > 0 && (
         <Section title="Line score" divider="heavy">

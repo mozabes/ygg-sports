@@ -1,8 +1,11 @@
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Game, StandingBase } from '../core/types';
 import { shortCache } from './cache';
+import { createEspn } from './espn';
 import { createHighlightSync } from './highlights';
 import { createQuota, QuotaError } from './quota';
+import { createStore } from './store';
 import { createUploadStore } from './uploads';
 import { uploadsPlaylist } from './youtube';
 
@@ -60,5 +63,42 @@ describe('shortCache', () => {
     expect(await get('a')).toBe('A');
     expect(calls).toBe(1);
     expect(await get('bad')).toBe('fallback');
+  });
+});
+
+describe('odds', () => {
+  const event = (state: string, odds: unknown[]) => ({
+    id: '1', date: '2026-12-20T18:00Z', season: { year: 2026, type: 2 }, status: { type: { state, shortDetail: '' } },
+    competitions: [{
+      competitors: [{ homeAway: 'home', team: { id: 'h', abbreviation: 'WSH' } }, { homeAway: 'away', team: { id: 'a', abbreviation: 'ATL' } }],
+      odds,
+    }],
+  });
+  const line = {
+    provider: { name: 'DraftKings' }, details: 'WSH -5.5', overUnder: 41.5,
+    pointSpread: { home: { close: { line: '-5.5', odds: '-110' } }, away: { close: { line: '+5.5', odds: 'OFF' } } },
+    moneyline: { home: { close: { odds: '-240' } }, away: { close: { odds: '+198' } } },
+    total: { over: { close: { odds: '-105' } }, under: { close: { odds: '-115' } } },
+  };
+  const espn = createEspn<Game, StandingBase>({ sport: 'x/y', userAgent: 't', abbrFor: (id) => ({ h: 'WAS', a: 'ATL' })[id], standingsRow: () => null });
+  const read = (state: string, odds: unknown[]) => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ events: [event(state, odds)] })));
+    return espn.scoreboard('2026-12-20');
+  };
+
+  it('reads the line under our team names, leaving out closed markets', async () => {
+    const [g] = await read('pre', [line]);
+    expect(g!.odds).toEqual({
+      book: 'DraftKings', favorite: 'WAS -5.5', draw: null, total: 41.5, over: '-105', under: '-115',
+      home: { line: '-5.5', linePrice: '-110', moneyline: '-240' }, away: { line: '+5.5', linePrice: null, moneyline: '+198' },
+    });
+    expect((await read('pre', [null]))[0]!.odds).toBeUndefined();
+  });
+
+  it('keeps the last pregame odds once the game starts', async () => {
+    const store = createStore(':memory:');
+    store.saveGames(await read('pre', [line]));
+    store.saveGames(await read('in', [{ ...line, details: 'ATL -20.5' }]));
+    expect(store.gameById('1')).toMatchObject({ state: 'in', odds: { favorite: 'WAS -5.5' } });
   });
 });

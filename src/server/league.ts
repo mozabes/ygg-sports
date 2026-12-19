@@ -195,6 +195,8 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
   const FULL_EVERY_MS = 3 * 60 * 60 * 1000;
   // ESPN posts broadcasters late (often the day before or the day of), so today and tomorrow refresh hourly.
   const NEAR_EVERY_MS = 60 * 60 * 1000;
+  // With games still to start today, odds move: refresh sooner.
+  const ODDS_EVERY_MS = 10 * 60 * 1000;
   const FEED_EVERY_MS = 10 * 60 * 1000;
   const BACKFILL_EVERY_MS = 6 * 60 * 60 * 1000;
   const last = { full: 0, near: 0, feed: 0, backfill: 0 };
@@ -202,6 +204,14 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
 
   /** A game counts as live from two minutes before it starts until the source calls it final. */
   const isLive = (g: G, soon: string) => g.state !== 'post' && g.start <= soon;
+
+  /** Today and tomorrow, or the current week. */
+  async function syncNear(now: Date): Promise<void> {
+    if (!weeks) return void (await syncDays(easternDay(now), 2));
+    const s = league.seasonFor(easternDay(now));
+    const week = store.currentWeek(s);
+    if (week) await syncWeeks(s, [week]);
+  }
 
   async function syncLive(now: Date): Promise<void> {
     const soon = new Date(now.getTime() + 2 * 60_000).toISOString();
@@ -254,8 +264,9 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
         const n = await highlights.backfill().catch((e: unknown) => (console.error('[highlights]', errText(e)), 0));
         if (n) console.log(`[highlights] ${n} games matched after backfill`);
       }
-      if (!weeks && t - last.near > NEAR_EVERY_MS) {
-        await syncDays(easternDay(now), 2);
+      const startsToday = store.gamesOnDay(easternDay(now)).some((g) => g.state === 'pre');
+      if (t - last.near > (startsToday ? ODDS_EVERY_MS : NEAR_EVERY_MS)) {
+        await syncNear(now);
         last.near = t;
       }
       await syncLive(now);

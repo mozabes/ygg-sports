@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { GAME_FIELDS, type Broadcast, type Game, type GameState, type Highlight, type HighlightMatch, type StandingBase, type TeamBox, type WeekRef } from '../core/types';
+import { GAME_FIELDS, type Broadcast, type Game, type GameState, type Highlight, type HighlightMatch, type Odds, type StandingBase, type TeamBox, type WeekRef } from '../core/types';
 import { createQuota } from './quota';
 import { createUploadStore } from './uploads';
 
@@ -46,6 +46,7 @@ function schema(db: DatabaseSync) {
       venue TEXT,
       broadcasts TEXT NOT NULL DEFAULT '[]',
       note TEXT,
+      odds TEXT,
       extra TEXT NOT NULL DEFAULT '{}',
       box_done INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL
@@ -82,6 +83,7 @@ function schema(db: DatabaseSync) {
   const g = cols(db, 'games');
   if (!g.includes('week')) db.exec('ALTER TABLE games ADD COLUMN week INTEGER');
   if (!g.includes('note')) db.exec('ALTER TABLE games ADD COLUMN note TEXT');
+  if (!g.includes('odds')) db.exec('ALTER TABLE games ADD COLUMN odds TEXT');
   if (!g.includes('extra')) db.exec("ALTER TABLE games ADD COLUMN extra TEXT NOT NULL DEFAULT '{}'");
   db.exec('CREATE INDEX IF NOT EXISTS games_week ON games (season, season_type, week)');
 
@@ -135,6 +137,7 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
       broadcasts: JSON.parse(String(r.broadcasts)) as Broadcast[],
       note: r.note === null || r.note === undefined ? null : String(r.note),
       highlight: r.highlight ? String(r.highlight) : null,
+      ...(r.odds ? { odds: JSON.parse(String(r.odds)) as Odds } : {}),
     };
     return { ...g, ...(JSON.parse(String(r.extra ?? '{}')) as object) } as G;
   };
@@ -147,9 +150,9 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
 
   const upsert = db.prepare(`
     INSERT INTO games (id, season, season_type, week, start, day, home, away, home_score, away_score, state, detail,
-                       home_lines, away_lines, home_record, away_record, venue, broadcasts, note, extra, updated_at)
+                       home_lines, away_lines, home_record, away_record, venue, broadcasts, note, odds, extra, updated_at)
     VALUES (:id, :season, :seasonType, :week, :start, :day, :home, :away, :homeScore, :awayScore, :state, :detail,
-            :homeLines, :awayLines, :homeRecord, :awayRecord, :venue, :broadcasts, :note, :extra, :now)
+            :homeLines, :awayLines, :homeRecord, :awayRecord, :venue, :broadcasts, :note, :odds, :extra, :now)
     ON CONFLICT (id) DO UPDATE SET
       season = excluded.season, season_type = excluded.season_type, week = COALESCE(excluded.week, games.week),
       start = excluded.start, day = excluded.day, home = excluded.home, away = excluded.away,
@@ -159,6 +162,8 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
       -- keep the last broadcast list we saw if the source drops it after the game
       broadcasts = CASE WHEN excluded.broadcasts = '[]' THEN games.broadcasts ELSE excluded.broadcasts END,
       note = COALESCE(excluded.note, games.note),
+      -- the source drops odds once the game starts: keep the last ones
+      odds = COALESCE(excluded.odds, games.odds),
       extra = excluded.extra,
       updated_at = excluded.updated_at
     -- a boxed game is final and frozen, except that a note it never had may be added
@@ -186,7 +191,7 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
           home: g.home, away: g.away, homeScore: g.homeScore, awayScore: g.awayScore, state: g.state, detail: g.detail,
           homeLines: JSON.stringify(g.homeLines), awayLines: JSON.stringify(g.awayLines),
           homeRecord: g.homeRecord, awayRecord: g.awayRecord, venue: g.venue,
-          broadcasts: JSON.stringify(g.broadcasts), note: g.note, extra: JSON.stringify(extra), now,
+          broadcasts: JSON.stringify(g.broadcasts), note: g.note, odds: g.odds ? JSON.stringify(g.odds) : null, extra: JSON.stringify(extra), now,
         });
       }
     });
