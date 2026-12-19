@@ -1,3 +1,4 @@
+import { placeName, venueName } from './places';
 import { describe, expect, it } from 'vitest';
 import { addDays, easternDay, isDay } from './days';
 import { resolvePassWatch, resolveListedWatch, type PassRules } from './watch';
@@ -83,5 +84,20 @@ describe('resolveListedWatch', () => {
   });
   it('says none when nothing you have carries it', () => {
     expect(resolveListedWatch(game(['FOX']), { market: null, services: [] }, { classify: rules.classify }).status).toBe('none');
+  });
+});
+
+describe('places', () => {
+  it('writes every league\'s address one way', () => {
+    expect(placeName({ city: 'Austin', state: 'TX', country: 'USA' })).toBe('Austin, TX');
+    expect(placeName({ city: 'Milwaukee', state: 'Wisconsin' })).toBe('Milwaukee, WI');
+    expect(placeName({ city: 'Washington, District of Columbia', country: 'USA' })).toBe('Washington, DC');
+    expect(placeName({ city: 'Charleston', state: 'West Virginia' })).toBe('Charleston, WV');
+    expect(placeName({ city: 'Bayamon', country: 'Puerto Rico' })).toBe('Bayamon, Puerto Rico');
+    expect(placeName({})).toBeNull();
+  });
+  it('names the stadium with its city when known', () => {
+    expect(venueName({ venue: 'Rogers Place', place: 'Edmonton, AB' })).toBe('Rogers Place, Edmonton, AB');
+    expect(venueName({ venue: 'Rogers Place', place: null })).toBe('Rogers Place');
   });
 });

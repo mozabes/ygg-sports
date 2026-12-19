@@ -156,6 +156,14 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
     }
   }
 
+  /** Cities for games finished before they were kept, one day or week a tick, newest first. */
+  async function syncPlaces(): Promise<void> {
+    const g = store.gameNeedingPlace();
+    if (!g) return;
+    const list = weeks && g.week ? (await espn.scoreboardWeek(g.season, { seasonType: g.seasonType, week: g.week })).games : await espn.scoreboard(g.day);
+    store.savePlaces(list, g);
+  }
+
   async function syncStandings(): Promise<void> {
     const rows = await espn.standings();
     if (rows.length >= league.teamCount) store.saveStandings(easternDay(), rows);
@@ -282,6 +290,7 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
       }
       await syncLive(now);
       await syncClosingOdds();
+      await syncPlaces();
     } catch (e) {
       console.error('[sync]', errText(e));
     } finally {

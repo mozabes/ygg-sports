@@ -44,6 +44,7 @@ function schema(db: DatabaseSync) {
       home_record TEXT,
       away_record TEXT,
       venue TEXT,
+      place TEXT,
       broadcasts TEXT NOT NULL DEFAULT '[]',
       note TEXT,
       odds TEXT,
@@ -84,6 +85,7 @@ function schema(db: DatabaseSync) {
   const g = cols(db, 'games');
   if (!g.includes('week')) db.exec('ALTER TABLE games ADD COLUMN week INTEGER');
   if (!g.includes('note')) db.exec('ALTER TABLE games ADD COLUMN note TEXT');
+  if (!g.includes('place')) db.exec('ALTER TABLE games ADD COLUMN place TEXT');
   if (!g.includes('odds')) db.exec('ALTER TABLE games ADD COLUMN odds TEXT');
   if (!g.includes('odds_done')) db.exec('ALTER TABLE games ADD COLUMN odds_done INTEGER NOT NULL DEFAULT 0');
   if (!g.includes('extra')) db.exec("ALTER TABLE games ADD COLUMN extra TEXT NOT NULL DEFAULT '{}'");
@@ -136,6 +138,7 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
       homeRecord: r.home_record === null ? null : String(r.home_record),
       awayRecord: r.away_record === null ? null : String(r.away_record),
       venue: r.venue === null ? null : String(r.venue),
+      place: r.place ? String(r.place) : null,
       broadcasts: JSON.parse(String(r.broadcasts)) as Broadcast[],
       note: r.note === null || r.note === undefined ? null : String(r.note),
       highlight: r.highlight ? String(r.highlight) : null,
@@ -152,15 +155,15 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
 
   const upsert = db.prepare(`
     INSERT INTO games (id, season, season_type, week, start, day, home, away, home_score, away_score, state, detail,
-                       home_lines, away_lines, home_record, away_record, venue, broadcasts, note, odds, extra, updated_at)
+                       home_lines, away_lines, home_record, away_record, venue, place, broadcasts, note, odds, extra, updated_at)
     VALUES (:id, :season, :seasonType, :week, :start, :day, :home, :away, :homeScore, :awayScore, :state, :detail,
-            :homeLines, :awayLines, :homeRecord, :awayRecord, :venue, :broadcasts, :note, :odds, :extra, :now)
+            :homeLines, :awayLines, :homeRecord, :awayRecord, :venue, :place, :broadcasts, :note, :odds, :extra, :now)
     ON CONFLICT (id) DO UPDATE SET
       season = excluded.season, season_type = excluded.season_type, week = COALESCE(excluded.week, games.week),
       start = excluded.start, day = excluded.day, home = excluded.home, away = excluded.away,
       home_score = excluded.home_score, away_score = excluded.away_score, state = excluded.state, detail = excluded.detail,
       home_lines = excluded.home_lines, away_lines = excluded.away_lines,
-      home_record = excluded.home_record, away_record = excluded.away_record, venue = excluded.venue,
+      home_record = excluded.home_record, away_record = excluded.away_record, venue = excluded.venue, place = excluded.place,
       -- keep the last broadcast list we saw if the source drops it after the game
       broadcasts = CASE WHEN excluded.broadcasts = '[]' THEN games.broadcasts ELSE excluded.broadcasts END,
       note = COALESCE(excluded.note, games.note),
@@ -192,7 +195,7 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
           id: g.id, season: g.season, seasonType: g.seasonType, week: g.week ?? null, start: g.start, day: g.day,
           home: g.home, away: g.away, homeScore: g.homeScore, awayScore: g.awayScore, state: g.state, detail: g.detail,
           homeLines: JSON.stringify(g.homeLines), awayLines: JSON.stringify(g.awayLines),
-          homeRecord: g.homeRecord, awayRecord: g.awayRecord, venue: g.venue,
+          homeRecord: g.homeRecord, awayRecord: g.awayRecord, venue: g.venue, place: g.place ?? null,
           broadcasts: JSON.stringify(g.broadcasts), note: g.note, odds: g.odds ? JSON.stringify(g.odds) : null, extra: JSON.stringify(extra), now,
         });
       }
@@ -267,6 +270,19 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
     },
 
     /** Finished games whose box we haven't fetched yet. */
+    /** The newest finished game stored before cities were kept. */
+    gameNeedingPlace: (): G | null => games("WHERE state = 'post' AND venue IS NOT NULL AND place IS NULL ORDER BY start DESC LIMIT 1")[0] ?? null,
+    /**
+     * Adds the cities of finished games, which saveGames leaves alone, from the day or week `asked`
+     * is in. Any the source has no city for are marked (as '') so they aren't asked for again.
+     */
+    savePlaces(list: G[], asked: G): void {
+      tx(() => {
+        const set = db.prepare('UPDATE games SET place = ? WHERE id = ? AND place IS NULL');
+        for (const g of list) set.run(g.place ?? '', g.id);
+        set.run('', asked.id);
+      });
+    },
     /** Finished games whose closing line hasn't been fetched, newest first. */
     gamesNeedingOdds: (limit: number): G[] => games(`WHERE ${PLAYED} AND odds_done = 0 ORDER BY start DESC LIMIT ?`, limit),
     /** Saves a finished game's closing line. Null (none posted) keeps the last pregame odds. */

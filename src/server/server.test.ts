@@ -120,3 +120,18 @@ describe('odds', () => {
     expect(store.gameById('1')!.odds?.favorite).toBe('WAS -4.5');
   });
 });
+
+describe('places', () => {
+  it('fills in a finished, frozen game once', () => {
+    const store = createStore(':memory:');
+    const g = { id: '1', season: 2026, seasonType: 2, start: '2026-12-01T00:00:00.000Z', day: '2026-11-30', home: 'A', away: 'B', homeScore: 1, awayScore: 0, state: 'post', detail: 'Final', homeLines: [], awayLines: [], homeRecord: null, awayRecord: null, venue: 'Rogers Place', broadcasts: [], note: null, highlight: null } as Game;
+    store.saveGames([g, { ...g, id: '2' }]);
+    store.saveBox('1', []);
+    store.savePlaces([{ ...g, place: 'Edmonton, AB' }], g);
+    expect(store.gameById('1')!.place).toBe('Edmonton, AB');
+    const next = store.gameNeedingPlace()!;
+    expect(next.id).toBe('2');
+    store.savePlaces([], next);
+    expect(store.gameNeedingPlace()).toBeNull();
+  });
+});

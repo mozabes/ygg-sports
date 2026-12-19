@@ -4,6 +4,7 @@
  * lookup, and hooks for what is its own: extra game fields, group names, and its standings row.
  */
 import { easternDay } from '../core/days';
+import { placeName } from '../core/places';
 import type { Broadcast, BroadcastScope, Game, GameState, Odds, OddsSide, PlayerGroup, PlayerLine, StandingBase, TeamBox, WeekRef } from '../core/types';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- untyped upstream JSON, narrowed below */
@@ -185,6 +186,7 @@ export function createEspn<G extends Game, S extends StandingBase>(o: EspnOption
       homeRecord: record(h),
       awayRecord: record(a),
       venue: comp.venue?.fullName ?? null,
+      place: placeName(comp.venue?.address),
       broadcasts: broadcasts(comp),
       note: o.note ? o.note(ev, comp) : (((comp.notes ?? []) as Json[]).map((n) => String(n.headline ?? '')).find(Boolean) ?? null),
       highlight: null,

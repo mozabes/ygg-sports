@@ -33,7 +33,7 @@ npm run typecheck && npm test
   quota; migrates the apps' older databases), `createEspn` (scoreboard by day or week, boxes,
   standings walked with their group path; hooks `gameExtra`, `seasonType`, `note`, `groupNames`,
   `standingsRow`, `outsiders`), the sync and scheduler (full every 3 h, live while games are on,
-  highlights; today's games every 10 min while some are still to start, for odds; finished games' closing lines from ESPN's core API, 10 a tick), the API (`/games?day` or `/weeks/:slug`, `/games/:id`, `/standings`,
+  highlights; today's games every 10 min while some are still to start, for odds; finished games' closing lines from ESPN's core API, 10 a tick, and their stadiums' cities, a day or week a tick), the API (`/games?day` or `/weeks/:slug`, `/games/:id`, `/standings`,
   `/teams/:abbr/games`, `/postseason?season=` (games and the standings that seeded them: a past
   season's from ESPN), plus the league's routes) and the CLI (sync, backfill, highlights).
 - **`/web`** (`src/web`, peer React): `createPrefs(key)`, `createTheme(...)`, `THEME_CHOICES`, `listing`.

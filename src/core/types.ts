@@ -61,6 +61,8 @@ export interface Game {
   homeRecord: string | null;
   awayRecord: string | null;
   venue: string | null;
+  /** The stadium's city ("Austin, TX"). */
+  place?: string | null;
   broadcasts: Broadcast[];
   /** The source's note on the game ("NBA Cup - Semifinals", "ALDS - Game 1"); null for most games. */
   note: string | null;
@@ -75,7 +77,7 @@ export interface Game {
 /** The fields every game has; anything else on a league's game is stored as its extras. */
 export const GAME_FIELDS = [
   'id', 'season', 'seasonType', 'week', 'start', 'day', 'home', 'away', 'homeScore', 'awayScore', 'state', 'detail',
-  'homeLines', 'awayLines', 'homeRecord', 'awayRecord', 'venue', 'broadcasts', 'note', 'highlight', 'odds',
+  'homeLines', 'awayLines', 'homeRecord', 'awayRecord', 'venue', 'place', 'broadcasts', 'note', 'highlight', 'odds',
 ] as const;
 
 export interface Highlight {

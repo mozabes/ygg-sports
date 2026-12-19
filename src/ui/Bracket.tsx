@@ -5,6 +5,7 @@
  */
 import { Card, Heading, Text } from '@mozabes/ygg-ui';
 import type { Bracket as BracketModel, BracketSlot, Matchup } from '../core/bracket';
+import { venueName } from '../core/places';
 import type { Game } from '../core/types';
 import { Logo, MineDot, useNames } from './components';
 import { formatShortDay, formatWeekday, startTime } from './format';
@@ -167,5 +168,5 @@ function when(g: Game): string {
 /** "Rockets at Thunder · Paycom Center". */
 function where(g: Game, name: (t: string) => string): string {
   const teams = [g.away, g.home].every((t) => t && t !== 'TBD') ? `${name(g.away)} at ${name(g.home)}` : '';
-  return [teams, g.venue].filter(Boolean).join(' · ');
+  return [teams, venueName(g)].filter(Boolean).join(' · ');
 }

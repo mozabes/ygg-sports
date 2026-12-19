@@ -1,6 +1,7 @@
 import { AspectRatio, Button, Card, EmptyState, Eyebrow, Grid, Heading, Link, PlayIcon, Section, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
 import { useParams } from 'react-router';
 import { easternDay } from '../../core/days';
+import { venueName } from '../../core/places';
 import type { Broadcast, GameDetail, PlayerGroup, TeamBox } from '../../core/types';
 import { useGame } from '../api';
 import { Logo, useNames, WatchBlock } from '../components';
@@ -183,7 +184,7 @@ export function GamePage() {
         <Text size="small" mono tone="muted">
           {when && <>{when} · </>}
           <Link href={league.schedule === 'day' ? (g.day === easternDay() ? '/' : `/day/${g.day}`) : '/'} variant="muted">{formatLongDay(g.day)}</Link> · {startTime(g.start)}
-          {g.venue && ` · ${g.venue}`}
+          {g.venue && ` · ${venueName(g)}`}
         </Text>
         <div className="scoreboard">
           {side(g.away, g.awayScore, g.awayRecord)}
