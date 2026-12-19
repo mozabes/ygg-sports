@@ -14,17 +14,42 @@ export const liveInterval = (games: Game[] | undefined) => {
   return games?.some((g) => g.state === 'in' || (g.state === 'pre' && Date.parse(g.start) <= soon)) ? 30_000 : 600_000;
 };
 
+/** The last answer for a path, kept for this tab, so a refresh draws at once instead of from empty. */
+const kept = {
+  get<T>(path: string): T | undefined {
+    try {
+      return (JSON.parse(sessionStorage.getItem(`api:${path}`) ?? 'null') as T | null) ?? undefined;
+    } catch {
+      return undefined;
+    }
+  },
+  set(path: string, body: unknown) {
+    try {
+      sessionStorage.setItem(`api:${path}`, JSON.stringify(body));
+    } catch {
+      /* storage full or off: the next refresh starts from empty */
+    }
+  },
+};
+
 /**
  * The games of one slate: a day ({ day: 'YYYY-MM-DD' }) or a week ({ week: '14' | 'current' }).
- * Live slates refresh every 30 s.
+ * Live slates refresh every 30 s. A page refresh starts from the tab's last answer and fetches a new one right away.
  */
 export function useGames<G extends Game = Game>(at: { day: string }): ReturnType<typeof useQuery<DayResponse<G>>>;
 export function useGames<G extends Game = Game>(at: { week: string }): ReturnType<typeof useQuery<WeekResponse<G>>>;
 export function useGames<G extends Game = Game>(at: { day: string } | { week: string }) {
   const day = 'day' in at;
+  const path = day ? `/games?day=${at.day}` : `/weeks/${at.week}`;
   return useQuery<DayResponse<G> | WeekResponse<G>>({
     queryKey: day ? ['games', at.day] : ['week', at.week],
-    queryFn: () => getJson(day ? `/games?day=${at.day}` : `/weeks/${at.week}`),
+    queryFn: async () => {
+      const body = await getJson<DayResponse<G> | WeekResponse<G>>(path);
+      kept.set(path, body);
+      return body;
+    },
+    initialData: () => kept.get<DayResponse<G> | WeekResponse<G>>(path),
+    initialDataUpdatedAt: 0,
     refetchInterval: (q) => liveInterval(q.state.data?.games),
   });
 }

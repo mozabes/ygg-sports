@@ -9,7 +9,7 @@ import { dayTitle, formatLongDay, formatShortDay, formatWeekday, formatWeekdayLo
 import { useLeague } from '../league';
 
 /** The day before or after, beside the main day. */
-function Neighbor({ day, title, games, pending }: { day: string; title: string; games: Game[]; pending: boolean }) {
+function Neighbor({ day, title, games }: { day: string; title: string; games: Game[] }) {
   return (
     <Stack as="section" gap="medium">
       <Stack direction="row" justify="between" align="baseline" gap="medium">
@@ -23,7 +23,7 @@ function Neighbor({ day, title, games, pending }: { day: string; title: string; 
           <GameRow key={g.id} game={g} compact />
         ))}
       </RowList>
-      {!pending && games.length === 0 && <Text tone="muted">No games.</Text>}
+      {games.length === 0 && <Text tone="muted">No games.</Text>}
     </Stack>
   );
 }
@@ -95,12 +95,13 @@ export function DayPage() {
         </Section>
       )}
 
-      {/* The day before and after: beside every day (titled by weekday), or on today only. */}
-      {(always || isToday) && (
+      {/* The day before and after: beside every day (titled by weekday), or on today only. Held until
+          all three days are in, so nothing on screen gets pushed down. */}
+      {(always || isToday) && !main.isPending && !before.isPending && !after.isPending && (
         <Section divider={!quiet} aria-label="The day before and after">
           <Grid minColumnWidth="30rem" gap="3xLarge">
-            <Neighbor day={prev} title={isToday ? league.days.yesterday : formatWeekdayLong(prev)} games={before.data?.games ?? []} pending={before.isPending} />
-            <Neighbor day={next} title={isToday ? league.days.tomorrow : formatWeekdayLong(next)} games={after.data?.games ?? []} pending={after.isPending} />
+            <Neighbor day={prev} title={isToday ? league.days.yesterday : formatWeekdayLong(prev)} games={before.data?.games ?? []} />
+            <Neighbor day={next} title={isToday ? league.days.tomorrow : formatWeekdayLong(next)} games={after.data?.games ?? []} />
           </Grid>
         </Section>
       )}
