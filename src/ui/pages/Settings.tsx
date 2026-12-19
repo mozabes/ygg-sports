@@ -39,7 +39,7 @@ export function SettingsPage() {
         </Grid>
       </Section>
 
-      <Section title="Betting odds" divider="heavy">
+      <Section id="odds" title="Betting odds" divider="heavy">
         <Switch label="Show betting odds" helpText={ODDS_HELP} checked={prefs.odds} onChange={(e) => store.setPrefs({ odds: e.currentTarget.checked })} />
       </Section>
 

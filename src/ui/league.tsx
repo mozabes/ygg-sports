@@ -156,9 +156,6 @@ export interface UiLeague<G extends Game = Game, S extends StandingBase = Standi
   standings: StandingsConfig<S>;
 
   about: {
-    why: string;
-    rant: string;
-    does: string;
     /** Where the data comes from, as a sentence or two. */
     sources: string;
   };

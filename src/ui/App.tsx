@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
-import { Navigate, Route, Routes } from 'react-router';
+import { useEffect, type ReactNode } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { EmptyState } from '@mozabes/ygg-ui';
 import { LeagueProvider, type UiLeague } from './league';
 import { AboutPage } from './pages/About';
@@ -14,6 +14,15 @@ import { WeekPage } from './pages/Week';
 import { SportsShell, type SportsShellProps } from './Shell';
 
 const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1 } } });
+
+/** Scrolls to the part of a page a link names (/settings#odds); the router alone doesn't. */
+function ScrollToHash() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' });
+  }, [pathname, hash]);
+  return null;
+}
 
 export interface SportsAppProps {
   league: UiLeague<any, any, any>;
@@ -52,6 +61,7 @@ export function SportsApp({ league, masthead, mastheadVariant, pages = {}, route
             ))}
             <Route path="*" element={<EmptyState title="Nothing here" />} />
           </Routes>
+          <ScrollToHash />
         </SportsShell>
       </LeagueProvider>
     </QueryClientProvider>

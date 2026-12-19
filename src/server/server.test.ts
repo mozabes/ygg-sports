@@ -135,3 +135,16 @@ describe('places', () => {
     expect(store.gameNeedingPlace()).toBeNull();
   });
 });
+
+describe('status', () => {
+  it('says when a game was last saved', () => {
+    const s = createStore(':memory:');
+    expect(s.lastSavedAt()).toBeNull();
+    const g: Game = {
+      id: '1', season: 2026, seasonType: 2, start: '2026-12-19T00:00:00Z', day: '2026-12-18', home: 'AAA', away: 'BBB', homeScore: null, awayScore: null,
+      state: 'pre', detail: '', homeLines: [], awayLines: [], homeRecord: null, awayRecord: null, venue: null, broadcasts: [], note: null, highlight: null,
+    };
+    s.saveGames([g]);
+    expect(Date.parse(s.lastSavedAt()!)).toBeGreaterThan(Date.now() - 60_000);
+  });
+});

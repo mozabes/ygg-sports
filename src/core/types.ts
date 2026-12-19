@@ -197,3 +197,8 @@ export interface HighlightMatch {
   week?: { season: number; seasonType: number; week: number };
   game?: number;
 }
+
+export interface StatusResponse {
+  /** When games were last fetched from the source (ISO), or null if they never were. */
+  updatedAt: string | null;
+}

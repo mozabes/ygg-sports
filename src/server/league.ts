@@ -11,7 +11,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono, type Context } from 'hono';
 import type { DatabaseSync } from 'node:sqlite';
 import { addDays, easternDay, isDay } from '../core/days';
-import type { DayResponse, Game, GameDetail, HighlightMatch, PostseasonResponse, StandingBase, WeekRef, WeekResponse } from '../core/types';
+import type { DayResponse, Game, GameDetail, HighlightMatch, PostseasonResponse, StandingBase, StatusResponse, WeekRef, WeekResponse } from '../core/types';
 import type { Weeks } from '../core/weeks';
 import { shortCache } from './cache';
 import { createEspn, type Espn, type EspnOptions } from './espn';
@@ -81,12 +81,19 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
 
   /* ---------------------------------------------------------------- sync */
 
+  /** When ESPN last answered with games (ISO). Null until the first sync after a start. */
+  let fetchedAt: string | null = null;
+  function saveFetched(games: G[]): void {
+    store.saveGames(games);
+    fetchedAt = new Date().toISOString();
+  }
+
   /** Pulls `count` days starting at `from`, one request per day, a little apart. */
   async function syncDays(from: string, count: number, gapMs = 250): Promise<G[]> {
     const all: G[] = [];
     for (let i = 0; i < count; i++) {
       const games = await espn.scoreboard(addDays(from, i));
-      store.saveGames(games);
+      saveFetched(games);
       all.push(...games);
       if (i < count - 1) await sleep(gapMs);
     }
@@ -110,7 +117,7 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
     const all: G[] = [];
     for (const [i, w] of list.entries()) {
       const { games, byes } = await espn.scoreboardWeek(s, w);
-      store.saveGames(games);
+      saveFetched(games);
       if (w.seasonType === 2) store.saveByes(s, w, byes);
       all.push(...games);
       if (i < list.length - 1) await sleep(gapMs);
@@ -306,6 +313,10 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
 
   const api = new Hono()
     .get('/health', (c) => c.json({ ok: true }))
+    .get('/status', (c) => {
+      const body: StatusResponse = { updatedAt: fetchedAt ?? store.lastSavedAt() };
+      return c.json(body);
+    })
     .get('/games/:id', async (c) => {
       const g = store.gameById(c.req.param('id'));
       if (!g) return c.json({ error: 'not found' }, 404);

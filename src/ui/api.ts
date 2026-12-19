@@ -1,6 +1,6 @@
 /** The data hooks every app shares: one per endpoint of the shared server. */
 import { useQuery } from '@tanstack/react-query';
-import type { DayResponse, Game, GameDetail, PostseasonResponse, StandingBase, StandingsResponse, TeamGamesResponse, WeekResponse } from '../core/types';
+import type { DayResponse, Game, GameDetail, PostseasonResponse, StandingBase, StandingsResponse, StatusResponse, TeamGamesResponse, WeekResponse } from '../core/types';
 
 export async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`/api${path}`);
@@ -57,3 +57,6 @@ export const usePostseason = <G extends Game = Game, S extends StandingBase = St
 
 /** One of the league's own endpoints, cached for five minutes. */
 export const useLeagueData = <T,>(path: string) => useQuery({ queryKey: ['league', path], queryFn: () => getJson<T>(path), staleTime: 300_000 });
+
+/** When the server last heard from ESPN; checked every minute. */
+export const useStatus = () => useQuery({ queryKey: ['status'], queryFn: () => getJson<StatusResponse>('/status'), staleTime: 30_000, refetchInterval: 60_000 });

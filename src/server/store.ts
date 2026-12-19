@@ -229,6 +229,8 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
     PLAYED,
     saveGames,
 
+    /** When a game was last saved (ISO): a stand-in for the last fetch, since frozen games aren't rewritten. */
+    lastSavedAt: () => day('SELECT MAX(updated_at) AS d FROM games'),
     gameById: (id: string): G | null => games('WHERE g.id = ?', id)[0] ?? null,
     gamesOnDay: (d: string) => games('WHERE g.day = ? ORDER BY g.start, g.id', d),
     /** The first day after `d` that has games, or null at the end of the stored schedule. */
