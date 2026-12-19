@@ -145,7 +145,7 @@ function OddsSection({ game }: { game: GameDetail }) {
   return odds && <Section title={oddsTitle(game)} divider="heavy"><OddsTable game={game} odds={odds} /></Section>;
 }
 
-/** One game: the scoreboard, where to watch, highlights, odds, line score, box score, team stats, broadcasts. */
+/** One game: the scoreboard, where to watch, highlights, odds, line score, team stats, box score, broadcasts. */
 export function GamePage() {
   const league = useLeague();
   const cfg = league.game;
@@ -235,15 +235,6 @@ export function GamePage() {
         </Section>
       )}
 
-      {away && home && (away.groups.length > 0 || home.groups.length > 0) && (
-        <Section title={`Box score${g.state === 'in' ? ' · live' : ''}`} divider="heavy">
-          <Stack gap="3xLarge">
-            <TeamPlayers box={away} />
-            <TeamPlayers box={home} />
-          </Stack>
-        </Section>
-      )}
-
       {away && home && cfg.boxStats.some((s) => away.stats[s.key] !== undefined) && (
         <Section title="Team stats" divider="heavy">
           <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="compare">
@@ -281,6 +272,15 @@ export function GamePage() {
               })}
             </tbody>
           </SimpleTable>
+        </Section>
+      )}
+
+      {away && home && (away.groups.length > 0 || home.groups.length > 0) && (
+        <Section title={`Box score${g.state === 'in' ? ' · live' : ''}`} divider="heavy">
+          <Stack gap="3xLarge">
+            <TeamPlayers box={away} />
+            <TeamPlayers box={home} />
+          </Stack>
         </Section>
       )}
 
