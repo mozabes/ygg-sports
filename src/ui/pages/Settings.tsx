@@ -40,7 +40,7 @@ export function SettingsPage() {
       </Section>
 
       <Section title="Betting odds" divider="heavy">
-        <Switch label="Show pregame odds" helpText={ODDS_HELP} checked={prefs.odds} onChange={(e) => store.setPrefs({ odds: e.currentTarget.checked })} />
+        <Switch label="Show betting odds" helpText={ODDS_HELP} checked={prefs.odds} onChange={(e) => store.setPrefs({ odds: e.currentTarget.checked })} />
       </Section>
 
       <Section title="Theme" divider="heavy">

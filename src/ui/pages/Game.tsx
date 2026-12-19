@@ -6,7 +6,7 @@ import { useGame } from '../api';
 import { Logo, useNames, WatchBlock } from '../components';
 import { formatLongDay, startTime, statusText, winner } from '../format';
 import { useLeague } from '../league';
-import { OddsTable, useOdds } from '../odds';
+import { OddsTable, oddsTitle, useOdds } from '../odds';
 
 function PlayerTable({ group }: { group: PlayerGroup }) {
   const { game: cfg } = useLeague();
@@ -142,7 +142,7 @@ function Highlights({ g }: { g: GameDetail }) {
 
 function OddsSection({ game }: { game: GameDetail }) {
   const odds = useOdds(game);
-  return odds && <Section title="Pregame odds" divider="heavy"><OddsTable game={game} odds={odds} /></Section>;
+  return odds && <Section title={oddsTitle(game)} divider="heavy"><OddsTable game={game} odds={odds} /></Section>;
 }
 
 /** One game: the scoreboard, where to watch, highlights, odds, line score, box score, team stats, broadcasts. */

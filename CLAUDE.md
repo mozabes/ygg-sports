@@ -33,7 +33,7 @@ npm run typecheck && npm test
   quota; migrates the apps' older databases), `createEspn` (scoreboard by day or week, boxes,
   standings walked with their group path; hooks `gameExtra`, `seasonType`, `note`, `groupNames`,
   `standingsRow`, `outsiders`), the sync and scheduler (full every 3 h, live while games are on,
-  highlights; today's games every 10 min while some are still to start, for odds), the API (`/games?day` or `/weeks/:slug`, `/games/:id`, `/standings`,
+  highlights; today's games every 10 min while some are still to start, for odds; finished games' closing lines from ESPN's core API, 10 a tick), the API (`/games?day` or `/weeks/:slug`, `/games/:id`, `/standings`,
   `/teams/:abbr/games`, `/postseason?season=` (games and the standings that seeded them: a past
   season's from ESPN), plus the league's routes) and the CLI (sync, backfill, highlights).
 - **`/web`** (`src/web`, peer React): `createPrefs(key)`, `createTheme(...)`, `THEME_CHOICES`, `listing`.
@@ -41,7 +41,7 @@ npm run typecheck && npm test
   `LeagueProvider`, shell, routes; a league can replace any page and add its own), the `UiLeague`
   config (words, watch, box columns, standings sections and columns, About copy), data hooks
   (`useGames({ day } | { week })`, `useGame`, `useStandings`, `useTeamGames`, `useLeagueData`),
-  pregame odds (`OddsInline`, `OddsTable`, `useOdds`; off with the `odds` pref), components (`Logo`, `GameFeature`, `GameRow`, `WatchBlock`, `TeamList`, `MineDot`, `GameTag`),
+  pregame and closing odds (`OddsInline`, `OddsTable`, `useOdds`; off with the `odds` pref), components (`Logo`, `GameFeature`, `GameRow`, `WatchBlock`, `TeamList`, `MineDot`, `GameTag`),
   pages (Day, Week, Game, Team, Standings, Settings, About, and Playoffs at the league's
   `bracket.path` when it gives a `bracket`), `Bracket` / `MatchupCard` (own CSS, `bracket.css`), formatters, and the layout pieces
   (`SportsShell`, `Masthead`, `DayNav`).

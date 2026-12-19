@@ -47,6 +47,7 @@ function schema(db: DatabaseSync) {
       broadcasts TEXT NOT NULL DEFAULT '[]',
       note TEXT,
       odds TEXT,
+      odds_done INTEGER NOT NULL DEFAULT 0,
       extra TEXT NOT NULL DEFAULT '{}',
       box_done INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL
@@ -84,6 +85,7 @@ function schema(db: DatabaseSync) {
   if (!g.includes('week')) db.exec('ALTER TABLE games ADD COLUMN week INTEGER');
   if (!g.includes('note')) db.exec('ALTER TABLE games ADD COLUMN note TEXT');
   if (!g.includes('odds')) db.exec('ALTER TABLE games ADD COLUMN odds TEXT');
+  if (!g.includes('odds_done')) db.exec('ALTER TABLE games ADD COLUMN odds_done INTEGER NOT NULL DEFAULT 0');
   if (!g.includes('extra')) db.exec("ALTER TABLE games ADD COLUMN extra TEXT NOT NULL DEFAULT '{}'");
   db.exec('CREATE INDEX IF NOT EXISTS games_week ON games (season, season_type, week)');
 
@@ -265,6 +267,12 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
     },
 
     /** Finished games whose box we haven't fetched yet. */
+    /** Finished games whose closing line hasn't been fetched, newest first. */
+    gamesNeedingOdds: (limit: number): G[] => games(`WHERE ${PLAYED} AND odds_done = 0 ORDER BY start DESC LIMIT ?`, limit),
+    /** Saves a finished game's closing line. Null (none posted) keeps the last pregame odds. */
+    saveClosingOdds(gameId: string, odds: Odds | null): void {
+      db.prepare('UPDATE games SET odds = COALESCE(?, odds), odds_done = 1 WHERE id = ?').run(odds && JSON.stringify(odds), gameId);
+    },
     gamesNeedingBox: (): string[] =>
       (db.prepare(`SELECT id FROM games WHERE state = 'post' AND detail NOT LIKE 'Postponed%' AND detail NOT LIKE 'Canceled%'
                    AND box_done = 0 ORDER BY start`).all() as Row[]).map((r) => String(r.id)),

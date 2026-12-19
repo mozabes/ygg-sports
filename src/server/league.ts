@@ -145,6 +145,17 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
     return n;
   }
 
+  /**
+   * Closing lines for finished games, a few at a time so live scores aren't held up. Past games fill
+   * in newest first. An error leaves the rest for the next tick.
+   */
+  async function syncClosingOdds(): Promise<void> {
+    for (const g of store.gamesNeedingOdds(10)) {
+      store.saveClosingOdds(g.id, await espn.closingOdds(g));
+      await sleep(200);
+    }
+  }
+
   async function syncStandings(): Promise<void> {
     const rows = await espn.standings();
     if (rows.length >= league.teamCount) store.saveStandings(easternDay(), rows);
@@ -270,6 +281,7 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
         last.near = t;
       }
       await syncLive(now);
+      await syncClosingOdds();
     } catch (e) {
       console.error('[sync]', errText(e));
     } finally {

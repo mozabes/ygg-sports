@@ -4,7 +4,7 @@ import type { WatchPrefs } from '../core/watch';
 /** Followed teams, TV market, services and whether to show odds. Kept in this browser only: no accounts. */
 export interface Prefs<S extends string = string> extends WatchPrefs<S> {
   teams: string[];
-  /** Show pregame betting odds. */
+  /** Show betting odds, pregame and closing. */
   odds: boolean;
 }
 

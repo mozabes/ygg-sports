@@ -1,9 +1,9 @@
-/** Pregame betting odds: a line for cards and rows, a table for the game page. Nothing when turned off in Settings. */
+/** Betting odds, pregame and closing: a line for cards and rows, a table for the game page. Nothing when turned off in Settings. */
 import { SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
 import type { Game, Odds } from '../core/types';
 import { useLeague } from './league';
 
-export const ODDS_HELP = 'The spread, moneyline and total on each game before it starts.';
+export const ODDS_HELP = 'The spread, moneyline and total before each game, and the closing line once it’s over.';
 
 /** The game's odds, or null when there are none or they are turned off. */
 export function useOdds(game: Game): Odds | null {
@@ -11,15 +11,24 @@ export function useOdds(game: Game): Odds | null {
   return odds ? (game.odds ?? null) : null;
 }
 
-/** "BUF -3 · O/U 56.5", until the game starts. */
+/** "BUF -3 · O/U 56.5" before a game, "Closed BUF -3 · O/U 56.5" after it. Nothing while it is on. */
 export function OddsInline({ game }: { game: Game }) {
   const o = useOdds(game);
-  if (!o || game.state !== 'pre') return null;
+  if (!o || game.state === 'in') return null;
   const text = [o.favorite, o.total !== null && `O/U ${o.total}`].filter(Boolean).join(' · ');
-  return text ? <Text as="span" size="small" mono tone="muted">{text}</Text> : null;
+  return text ? <Text as="span" size="small" mono tone="muted">{game.state === 'post' && 'Closed '}{text}</Text> : null;
 }
 
-/** Spread, moneyline and total for each side. Once the game starts these are the last odds before it. */
+export const oddsTitle = (g: Game) => (g.state === 'post' ? 'Closing odds' : 'Pregame odds');
+
+/** "TENN by 7 · total 51", to set against the line. */
+function result(g: Game): string | null {
+  if (g.state !== 'post' || g.homeScore === null || g.awayScore === null) return null;
+  const by = g.homeScore - g.awayScore;
+  return `${by === 0 ? 'Level' : `${by > 0 ? g.home : g.away} by ${Math.abs(by)}`} · total ${g.homeScore + g.awayScore}`;
+}
+
+/** Spread, moneyline and total for each side. Once the game is over, the result too. */
 export function OddsTable({ game: g, odds: o }: { game: Game; odds: Odds }) {
   // The price goes under its number, so the table fits a phone.
   const priced = (main: string | number | null, price: string | null) => (
@@ -36,8 +45,10 @@ export function OddsTable({ game: g, odds: o }: { game: Game; odds: Odds }) {
       {priced(total, price)}
     </tr>
   );
+  const final = result(g);
   return (
     <Stack gap="medium">
+      {final && <Text><Text as="span" tone="muted">Result: </Text>{final}</Text>}
       <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono>
         <thead>
           <tr>
@@ -60,7 +71,7 @@ export function OddsTable({ game: g, odds: o }: { game: Game; odds: Odds }) {
           )}
         </tbody>
       </SimpleTable>
-      <Text size="small" tone="muted">{[o.book, g.state !== 'pre' && 'last odds before the start'].filter(Boolean).join(' · ')}</Text>
+      <Text size="small" tone="muted">{[o.book, g.state === 'in' && 'last odds before the start'].filter(Boolean).join(' · ')}</Text>
     </Stack>
   );
 }

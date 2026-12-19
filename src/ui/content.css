@@ -6,6 +6,11 @@
 .with-dot { display: inline-flex; align-items: center; gap: 0.35em; }
 .mine-dot { display: inline-block; flex: none; width: 0.4em; height: 0.4em; min-width: 8px; min-height: 8px; border-radius: 50%; background: var(--ygg-text-accent); }
 
+/* The space above a section's rule is about what's below it, in place of the page's full gap.
+   Less after a list of games, whose last row has its own padding. */
+.page > main > div > section + section { margin-top: calc(2.25rem - var(--ygg-spacing-4x-large)); }
+.page > main > div > section:has(> ul:last-child) + section { margin-top: calc(1.5rem - var(--ygg-spacing-4x-large)); }
+
 /* Feature cards: a heavy rule on top, like a box on the sports page. */
 .feature { padding-top: 24px; border-width: 2px 0 0; border-color: var(--ygg-text-strong); color: inherit; }
 .feature:hover { color: var(--ygg-text-accent); }

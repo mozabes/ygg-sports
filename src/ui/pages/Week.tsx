@@ -1,4 +1,4 @@
-import { Button, EmptyState, Grid, Link, PageHeader, RowList, Section, Stack, Text } from '@mozabes/ygg-ui';
+import { Button, EmptyState, Grid, Heading, Link, PageHeader, RowList, Section, Stack, Text } from '@mozabes/ygg-ui';
 import { useParams } from 'react-router';
 import type { Game, WeekRef } from '../../core/types';
 import { useGames } from '../api';
@@ -13,7 +13,7 @@ function byDay(games: Game[]) {
   return [...days].map(([day, list]) => ({ day, games: list }));
 }
 
-/** One week's games: your teams' as features, the rest by day, and who's on bye. */
+/** One week's games: your teams' as features, the rest by day (finished ones last while any are still to play), and who's on bye. */
 export function WeekPage() {
   const league = useLeague();
   const weeks = league.weeks!;
@@ -31,8 +31,13 @@ export function WeekPage() {
   const href = (x: WeekRef) => (weeks.sameWeek(x, d.current) ? '/' : `/week/${weeks.weekSlug(x)}`);
   const prev = weeks.prevWeek(w);
   const next = weeks.nextWeek(w);
-  const mine = d.games.filter((g) => prefs.teams.includes(g.home) || prefs.teams.includes(g.away));
+  const over = (g: Game) => g.state === 'post';
+  const mine = d.games.filter((g) => prefs.teams.includes(g.home) || prefs.teams.includes(g.away)).sort((a, b) => Number(over(a)) - Number(over(b)));
   const rest = d.games.filter((g) => !mine.includes(g));
+  // Mid-week, what's still to play comes first, then the finished games, newest day first.
+  const split = rest.some(over) && !rest.every(over);
+  const ahead = split ? rest.filter((g) => !over(g)) : rest;
+  const finished = split ? byDay(rest.filter(over)).reverse() : [];
   const first = d.games[0]?.day;
   const last = d.games[d.games.length - 1]?.day;
   const range = first && last ? (first === last ? formatShortDay(first) : `${formatShortDay(first)} – ${formatShortDay(last)}`) : '';
@@ -74,7 +79,7 @@ export function WeekPage() {
         </Section>
       )}
 
-      {byDay(rest).map(({ day, games }, i) => (
+      {byDay(ahead).map(({ day, games }, i) => (
         <Section key={day} title={formatLongDay(day)} size="large" divider={i > 0 || mine.length > 0 ? 'heavy' : false}>
           <RowList>
             {games.map((g) => (
@@ -83,6 +88,23 @@ export function WeekPage() {
           </RowList>
         </Section>
       ))}
+
+      {finished.length > 0 && (
+        <Section title="Finished" size="large" divider="heavy">
+          <Stack gap="2xLarge">
+            {finished.map(({ day, games }) => (
+              <Stack key={day} as="section" gap="small">
+                <Heading level={3} size="xLarge" tone="muted">{formatLongDay(day)}</Heading>
+                <RowList>
+                  {games.map((g) => (
+                    <GameRow key={g.id} game={g} />
+                  ))}
+                </RowList>
+              </Stack>
+            ))}
+          </Stack>
+        </Section>
+      )}
 
       {d.byes.length > 0 && (
         <Section title="On bye" size="medium" divider>

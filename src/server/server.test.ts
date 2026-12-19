@@ -101,4 +101,22 @@ describe('odds', () => {
     store.saveGames(await read('in', [{ ...line, details: 'ATL -20.5' }]));
     expect(store.gameById('1')).toMatchObject({ state: 'in', odds: { favorite: 'WAS -5.5' } });
   });
+
+  it('saves the closing line of a finished game once, not the in-game odds', async () => {
+    const store = createStore(':memory:');
+    store.saveGames(await read('post', []));
+    const side = (favorite: boolean, spread: string, ml: string) => ({ favorite, close: { pointSpread: { american: spread }, spread: { american: '-110' }, moneyLine: { american: ml } } });
+    const closing = {
+      provider: { name: 'DraftKings' }, details: 'WSH -4.5', overUnder: 40.5, homeTeamOdds: side(true, '-4.5', '-200'), awayTeamOdds: side(false, '+4.5', '+170'),
+      close: { over: { american: '-105' }, under: { american: '-115' }, total: { american: '40.5' } },
+    };
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ items: [{ ...closing, provider: { name: 'DraftKings - Live Odds' }, details: 'ATL -20.5' }, closing] })));
+    const [g] = store.gamesNeedingOdds(10);
+    store.saveClosingOdds(g!.id, await espn.closingOdds(g!));
+    expect(store.gameById('1')!.odds).toMatchObject({ favorite: 'WAS -4.5', total: 40.5, home: { line: '-4.5', moneyline: '-200' }, over: '-105' });
+    expect(store.gamesNeedingOdds(10)).toEqual([]);
+    // None posted: what was there stays.
+    store.saveClosingOdds('1', null);
+    expect(store.gameById('1')!.odds?.favorite).toBe('WAS -4.5');
+  });
 });

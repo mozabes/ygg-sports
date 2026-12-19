@@ -15,7 +15,7 @@
   flex-direction: column;
 }
 .page > main { flex: 1; padding-top: var(--ys-main-top, 48px); }
-.site-foot { margin-top: 96px; font-family: var(--ys-foot-font, var(--ygg-font-mono)); }
+.site-foot { margin-top: 64px; font-family: var(--ys-foot-font, var(--ygg-font-mono)); }
 
 /* The `bar` masthead's wordmark and links (the `stacked` one is ygg-ui type sizes). */
 .wordmark { font-family: var(--ygg-font-display); font-weight: 700; font-size: 30px; letter-spacing: 0.02em; color: var(--ygg-text-strong); text-decoration: none; }

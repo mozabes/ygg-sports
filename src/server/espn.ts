@@ -10,19 +10,47 @@ import type { Broadcast, BroadcastScope, Game, GameState, Odds, OddsSide, Player
 export type Json = any;
 
 const BASE = 'https://site.api.espn.com/apis';
+/** Where a finished game's odds are: the scoreboard drops them at the start. */
+const CORE = 'https://sports.core.api.espn.com/v2';
 
 export const num = (v: unknown): number | null => {
   const n = Number(v);
   return v === undefined || v === null || v === '' || Number.isNaN(n) ? null : n;
 };
 
+// A market that is closed for now says "OFF".
+const price = (v: unknown) => (/^([+-]\d+|even)$/i.test(String(v ?? '')) ? String(v) : null);
+const line = (v: unknown) => (/^([+-]?\d+(\.\d+)?|pk)$/i.test(String(v ?? '')) ? String(v) : null);
+const anyOdds = (o: Odds): Odds | null => ((o.favorite ?? o.total ?? o.home.line ?? o.home.moneyline ?? o.away.moneyline) === null ? null : o);
+
+/** The closing line from a game's own odds list, leaving out in-game ("Live Odds") entries. */
+export function readClosingOdds(data: Json, home: string, away: string): Odds | null {
+  const o = ((data.items ?? []) as Json[]).find((i) => i && !/live/i.test(String(i.provider?.name ?? '')));
+  if (!o) return null;
+  const side = (s: Json): OddsSide => ({
+    line: line(s?.close?.pointSpread?.american),
+    linePrice: price(s?.close?.spread?.american),
+    moneyline: price(s?.close?.moneyLine?.american),
+  });
+  // "TB -250" uses ESPN's abbreviation, which isn't given here: the favourite's side says whose it is.
+  const [name = '', ...rest] = String(o.details ?? '').split(' ');
+  const ours = rest.length === 0 ? name : o.homeTeamOdds?.favorite ? home : o.awayTeamOdds?.favorite ? away : name;
+  return anyOdds({
+    book: String(o.provider?.name ?? ''),
+    favorite: !name || /^off$/i.test(name) ? null : [ours, ...rest].join(' '),
+    home: side(o.homeTeamOdds),
+    away: side(o.awayTeamOdds),
+    draw: price(o.close?.draw?.american),
+    total: num(o.close?.total?.american) ?? num(o.overUnder),
+    over: price(o.close?.over?.american),
+    under: price(o.close?.under?.american),
+  });
+}
+
 /** The first sportsbook's odds on a competition. `home` and `away` are our abbreviations. */
 export function readOdds(comp: Json, home: string, away: string): Odds | null {
   const o = ((comp.odds ?? []) as Json[]).find(Boolean);
   if (!o) return null;
-  // A market that is closed for now says "OFF".
-  const price = (v: unknown) => (/^([+-]\d+|even)$/i.test(String(v ?? '')) ? String(v) : null);
-  const line = (v: unknown) => (/^([+-]?\d+(\.\d+)?|pk)$/i.test(String(v ?? '')) ? String(v) : null);
   const side = (k: 'home' | 'away'): OddsSide => ({
     line: line(o.pointSpread?.[k]?.close?.line),
     linePrice: price(o.pointSpread?.[k]?.close?.odds),
@@ -32,7 +60,7 @@ export function readOdds(comp: Json, home: string, away: string): Odds | null {
   const [name = '', ...rest] = String(o.details ?? '').split(' ');
   const espn = (k: 'home' | 'away') => comp.competitors?.find((c: Json) => c.homeAway === k)?.team?.abbreviation;
   const ours = name === espn('home') ? home : name === espn('away') ? away : name;
-  const odds: Odds = {
+  return anyOdds({
     book: String(o.provider?.name ?? ''),
     favorite: !name || /^off$/i.test(name) ? null : [ours, ...rest].join(' '),
     home: side('home'),
@@ -41,9 +69,7 @@ export function readOdds(comp: Json, home: string, away: string): Odds | null {
     total: num(o.overUnder),
     over: price(o.total?.over?.close?.odds),
     under: price(o.total?.under?.close?.odds),
-  };
-  const any = odds.favorite ?? odds.total ?? odds.home.line ?? odds.home.moneyline ?? odds.away.moneyline;
-  return any === null ? null : odds;
+  });
 }
 
 /** A standings entry's stats, by name: `value` as a number (0 if missing), `shown` as displayed. */
@@ -97,8 +123,8 @@ export function createEspn<G extends Game, S extends StandingBase>(o: EspnOption
   const headers = { 'User-Agent': o.userAgent, Accept: 'application/json' };
   const sb = (q: string) => `/site/v2/sports/${o.sport}/scoreboard?${[q, o.scoreboardQuery].filter(Boolean).join('&')}`;
 
-  async function get(path: string): Promise<Json> {
-    const res = await fetch(`${BASE}${path}`, { headers, signal: AbortSignal.timeout(20_000) });
+  async function get(path: string, base = BASE): Promise<Json> {
+    const res = await fetch(`${base}${path}`, { headers, signal: AbortSignal.timeout(20_000) });
     if (!res.ok) throw new Error(`ESPN ${res.status} for ${path}`);
     return res.json();
   }
@@ -218,6 +244,13 @@ export function createEspn<G extends Game, S extends StandingBase>(o: EspnOption
         byes,
         current: { season: Number(data.season?.year), seasonType: Number(data.season?.type), week: Number(data.week?.number) },
       };
+    },
+
+    /** A finished game's closing line, or null when none was posted. */
+    async closingOdds(g: Pick<Game, 'id' | 'home' | 'away'>): Promise<Odds | null> {
+      const [sport, league] = o.sport.split('/');
+      const id = encodeURIComponent(g.id);
+      return readClosingOdds(await get(`/sports/${sport}/leagues/${league}/events/${id}/competitions/${id}/odds`, CORE), g.home, g.away);
     },
 
     /** Team totals and every player's line for a game (final or in progress). */

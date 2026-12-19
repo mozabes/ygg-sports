@@ -22,7 +22,7 @@ export interface OddsSide {
   moneyline: string | null;
 }
 
-/** A game's odds before it starts. Kept as last seen once it has. */
+/** A game's odds before it starts: the last seen once it has, the closing line once it is over. */
 export interface Odds {
   /** "DraftKings". */
   book: string;
@@ -66,7 +66,7 @@ export interface Game {
   note: string | null;
   /** YouTube video id of the game's highlights, once posted. */
   highlight: string | null;
-  /** The last odds seen before the game started, when there were any. */
+  /** Pregame odds, when there were any (see Odds). */
   odds?: Odds;
   /** Who won a final the score doesn't settle (a penalty shootout), when the source says. */
   winner?: string;
