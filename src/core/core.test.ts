@@ -1,3 +1,5 @@
+import { settle } from './settle';
+import type { Game, Odds } from './types';
 import { placeName, venueName } from './places';
 import { describe, expect, it } from 'vitest';
 import { addDays, easternDay, isDay } from './days';
@@ -99,5 +101,28 @@ describe('places', () => {
   it('names the stadium with its city when known', () => {
     expect(venueName({ venue: 'Rogers Place', place: 'Edmonton, AB' })).toBe('Rogers Place, Edmonton, AB');
     expect(venueName({ venue: 'Rogers Place', place: null })).toBe('Rogers Place');
+  });
+});
+
+describe('settle', () => {
+  const game = (awayScore: number | null, homeScore: number | null, detail = 'Final', state = 'post') => ({ awayScore, homeScore, detail, state }) as Game;
+  const odds = (home: string, total: number, draw: string | null = null): Odds => ({
+    book: '', favorite: null, draw, total, over: '-110', under: '-110',
+    home: { line: home, linePrice: '-110', moneyline: '-200' },
+    away: { line: home.startsWith('-') ? home.replace('-', '+') : home.replace('+', '-'), linePrice: '-110', moneyline: '+170' },
+  });
+  it('a favourite can win without covering', () =>
+    expect(settle(game(27, 37), odds('-14', 56.5))).toEqual({ spread: { away: 'won', home: 'lost' }, moneyline: { away: 'lost', home: 'won', draw: null }, total: { over: 'won', under: 'lost' } }));
+  it('landing on the number is a push', () =>
+    expect(settle(game(20, 23), odds('-3', 43))).toMatchObject({ spread: { away: 'push', home: 'push' }, total: { over: 'push', under: 'push' } }));
+  it('a tie pushes the moneyline, or pays the draw', () => {
+    expect(settle(game(20, 20), odds('-3', 43))!.moneyline).toEqual({ away: 'push', home: 'push', draw: null });
+    expect(settle(game(1, 1, 'FT'), odds('-0.5', 2.5, '+250'))!.moneyline).toEqual({ away: 'lost', home: 'lost', draw: 'won' });
+  });
+  it('soccer past 90 minutes: the draw won, the rest is unknown', () =>
+    expect(settle(game(1, 2, 'AET'), odds('-0.5', 2.5, '+250'))).toEqual({ spread: { away: null, home: null }, moneyline: { away: 'lost', home: 'lost', draw: 'won' }, total: { over: null, under: null } }));
+  it('nothing before the end or for a game not played', () => {
+    expect(settle(game(3, 7, '2nd', 'in'), odds('-3', 43))).toBeNull();
+    expect(settle(game(0, 0, 'Postponed'), odds('-3', 43))).toBeNull();
   });
 });
