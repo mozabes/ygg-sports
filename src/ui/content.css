@@ -1,4 +1,4 @@
-/* Rules for the page content of the apps built on the stacked masthead (NBA, MLB, NHL), which
+/* Rules for the page content of every app but the NFL, which
    share their components' markup. ygg-nfl has its own versions and doesn't import this.
    Import after layout.css. */
 

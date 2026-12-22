@@ -1,37 +1,39 @@
-/* Layout shared by the four sports apps: the page frame, the masthead variants, the footer, and the
+/* Layout shared by the sports apps: the page frame, the sticky masthead, the footer, and the
    phone rules. Layout only: colours, fonts and rules are each app's ygg-ui tokens in its theme.css.
    Import after @mozabes/ygg-ui/styles, before the app's own CSS.
 
-   Per-app knobs (set in the app's theme.css :root; defaults are the stacked-masthead apps'):
-     --ys-page-padding      padding-block of the page column     (0 56px)
-     --ys-page-min-height   so short pages push the footer down   (100dvh)
-     --ys-main-top          space between masthead and content    (48px)
+   Per-app knobs (set in the app's theme.css :root):
+     --ys-page-padding      padding-block of the page column     (40px 56px)
+     --ys-page-min-height   so short pages push the footer down   (100dvh less the bar)
      --ys-foot-font         the footer's font                     (the mono font) */
 
+/* The bar's spacing; its colours and bottom edge are the app's --ygg-navbar-* tokens. */
+:root {
+  --ygg-navbar-padding: 14px 0;
+  --ygg-navbar-gap: 6px 28px;
+}
+
 .page {
-  padding-block: var(--ys-page-padding, 0 56px);
-  min-height: var(--ys-page-min-height, 100dvh);
+  padding-block: var(--ys-page-padding, 40px 56px);
+  min-height: var(--ys-page-min-height, calc(100dvh - 72px));
   display: flex;
   flex-direction: column;
 }
-.page > main { flex: 1; padding-top: var(--ys-main-top, 48px); }
+.page > main { flex: 1; }
 .site-foot { margin-top: 64px; font-family: var(--ys-foot-font, var(--ygg-font-mono)); }
 
-/* The `bar` masthead's wordmark and links (the `stacked` one is ygg-ui type sizes). */
-.wordmark { font-family: var(--ygg-font-display); font-weight: 700; font-size: 30px; letter-spacing: 0.02em; color: var(--ygg-text-strong); text-decoration: none; }
+/* The masthead's wordmark and links. */
+.wordmark { font-family: var(--ygg-font-display); font-weight: var(--ygg-heading-font-weight, 700); font-size: 30px; letter-spacing: 0.02em; color: var(--ygg-text-strong); text-decoration: none; }
 .nav-link { font-weight: 600; font-size: 15px; padding-block: 6px; text-underline-offset: 10px; text-decoration-thickness: 3px; text-decoration-color: var(--ygg-text-accent); }
 
 /* A link that reads as the thing it wraps (wordmark, team name). */
 .plain { color: inherit; text-decoration: none; }
 .plain:hover { color: var(--ygg-text-accent); }
 
-/* Phone: section links spread across the row; the date and theme toggle get their own row (date
-   left, toggle right); the three day buttons share one row; the footer stacks left-aligned
+/* Phone: section links spread across their own row; the three day buttons share one row; the footer stacks left-aligned
    instead of wrapping ragged-right. */
 @media (max-width: 40rem) {
   header nav[aria-label="Main"] { justify-content: space-between; column-gap: 12px; }
-  header div:has(> .mast-actions) { flex: 1 1 100%; }
-  .mast-actions { flex: 1; justify-content: space-between; }
   div:has(> .day-nav) { flex: 1 1 100%; }
   .day-nav { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); }
   .day-nav > a { justify-content: center; min-width: 0; padding-inline: 4px; white-space: nowrap; }

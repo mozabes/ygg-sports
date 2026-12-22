@@ -11,7 +11,7 @@ import { SettingsPage } from './pages/Settings';
 import { StandingsPage } from './pages/Standings';
 import { TeamPage } from './pages/Team';
 import { WeekPage } from './pages/Week';
-import { SportsShell, type SportsShellProps } from './Shell';
+import { SportsShell } from './Shell';
 
 const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1 } } });
 
@@ -27,7 +27,6 @@ function ScrollToHash() {
 export interface SportsAppProps {
   league: UiLeague<any, any, any>;
   masthead: ReactNode;
-  mastheadVariant?: SportsShellProps['mastheadVariant'];
   /** Replace a shared page with the app's own layout. */
   pages?: Partial<Record<'slate' | 'game' | 'team' | 'standings' | 'settings' | 'about', ReactNode>>;
   /** The league's own pages: [{ path: '/cup', element: <Cup /> }]. */
@@ -38,12 +37,12 @@ export interface SportsAppProps {
  * A whole sports app: data, the league, the layout and the routes. The slate is a day (/ and
  * /day/:day) or a week (/ and /week/:slug), by the league's schedule.
  */
-export function SportsApp({ league, masthead, mastheadVariant, pages = {}, routes = [] }: SportsAppProps) {
+export function SportsApp({ league, masthead, pages = {}, routes = [] }: SportsAppProps) {
   const slate = pages.slate ?? (league.schedule === 'week' ? <WeekPage /> : <DayPage />);
   return (
     <QueryClientProvider client={queries}>
       <LeagueProvider league={league}>
-        <SportsShell masthead={masthead} mastheadVariant={mastheadVariant} highlightsFrom={league.highlightsFrom}>
+        <SportsShell masthead={masthead} highlightsFrom={league.highlightsFrom}>
           <Routes>
             <Route path="/" element={slate} />
             <Route path={league.schedule === 'week' ? '/week/:slug' : '/day/:day'} element={slate} />

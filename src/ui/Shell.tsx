@@ -36,10 +36,8 @@ export function SportsFooter({ highlightsFrom }: { highlightsFrom: string }) {
 }
 
 export interface SportsShellProps {
-  /** The app's `<Masthead>`. */
+  /** The app's `<Masthead>`: runs the full width above the page column, and sticks. */
   masthead: ReactNode;
-  /** A `bar` masthead runs the full width above the page column (and sticks); a `stacked` one sits in it. */
-  mastheadVariant?: 'stacked' | 'bar';
   /** Who the highlights come from, in the footer: "the NBA", "MLB". */
   highlightsFrom: string;
   /** The app's `<Routes>`. */
@@ -47,14 +45,12 @@ export interface SportsShellProps {
 }
 
 /** Router, routed links, the page column, the masthead, `<main>` and the footer. */
-export function SportsShell({ masthead, mastheadVariant = 'stacked', highlightsFrom, children }: SportsShellProps) {
-  const bar = mastheadVariant === 'bar';
+export function SportsShell({ masthead, highlightsFrom, children }: SportsShellProps) {
   return (
     <BrowserRouter>
       <Routing>
-        {bar && masthead}
+        {masthead}
         <Container size="custom" className="page">
-          {!bar && masthead}
           <main>{children}</main>
           <SportsFooter highlightsFrom={highlightsFrom} />
         </Container>

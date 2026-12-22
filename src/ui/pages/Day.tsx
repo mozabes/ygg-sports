@@ -49,7 +49,7 @@ export function DayPage() {
   const allQuiet = quiet && before.data?.games.length === 0 && after.data?.games.length === 0;
   const summary = main.isPending
     ? 'Loading…'
-    : `${quiet ? (isToday ? formatLongDay(day) : 'Off night') : `${games.length} game${games.length === 1 ? '' : 's'}`}${mine.length > 0 ? ` · ${mine.length} with your teams` : ''} · times in ${zoneName()}`;
+    : `${quiet ? 'Off night' : `${games.length} game${games.length === 1 ? '' : 's'}`}${mine.length > 0 ? ` · ${mine.length} with your teams` : ''} · times in ${zoneName()}`;
   const always = league.neighbors === 'always';
   const nextDay = main.data?.nextDay;
   const lastDay = main.data?.lastDay;
@@ -59,7 +59,7 @@ export function DayPage() {
       <PageHeader
         title={<Text as="span" size="inherit" tone={quiet ? 'accent' : 'inherit'}>{quiet ? `No games ${isToday ? league.days.today.toLowerCase() : formatLongDay(day)}` : dayTitle(day, league.days)}</Text>}
         size="5xLarge"
-        subtitle={<Text as="span" size="small" mono tone="muted">{summary}</Text>}
+        subtitle={quiet && isToday ? undefined : <Text as="span" size="small" mono tone="muted">{summary}</Text>}
         actions={<DayNav day={day} today={today} label={(d) => `${formatWeekday(d)} ${formatShortDay(d)}`} />}
       />
 

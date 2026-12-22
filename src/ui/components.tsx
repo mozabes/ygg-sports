@@ -163,7 +163,7 @@ function Matchup({ game: g, size }: { game: Game; size: 'medium' | 'large' }) {
   );
 }
 
-/** One game in a list: time | matchup | where to watch | highlights or box. Compact rows put the watch line under the matchup. */
+/** One game in a list: time | matchup | where to watch (just time and matchup once it's over). Compact rows put the watch line under the matchup. */
 export function GameRow({ game: g, label, compact = false }: { game: Game; label?: string; compact?: boolean }) {
   const time = <Text as="span" size="small" mono tone={g.state === 'in' ? 'accent' : 'muted'}>{label ?? statusText(g)}</Text>;
   if (compact) {
@@ -181,9 +181,8 @@ export function GameRow({ game: g, label, compact = false }: { game: Game; label
       start={time}
       startWidth="4.75rem"
       gap="large"
-      detail={<WatchInline game={g} />}
+      detail={g.state === 'post' ? undefined : <WatchInline game={g} />}
       detailWidth={0.7}
-      end={g.state === 'post' ? <Text as="span" size="xSmall" mono tone={g.highlight ? 'accent' : 'muted'}>{g.highlight ? '▶ Highlights' : 'Box'}</Text> : undefined}
     >
       <Stack gap="xSmall">
         <Matchup game={g} size="large" />
