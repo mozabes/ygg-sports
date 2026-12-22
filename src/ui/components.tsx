@@ -154,21 +154,29 @@ function Matchup({ game: g, size }: { game: Game; size: 'medium' | 'large' }) {
     </Stack>
   );
   return (
-    <Stack direction="row" align="center" gap="small" wrap>
+    <Stack direction="row" align="center" gap="small" wrap className="game-teams">
       {team(g.away, g.awayScore)}
-      <Text as="span" size={size} tone="muted">at</Text>
+      <Text as="span" size={size} tone="muted" className="game-at">at</Text>
       {team(g.home, g.homeScore)}
       <GameTag game={g} />
     </Stack>
   );
 }
 
-/** One game in a list: time | matchup | where to watch (just time and matchup once it's over). Compact rows put the watch line under the matchup. */
+/** Places a long status may break in the narrow time column of a phone: "Final/" "OT", "Post-" "poned". */
+const breakable = (s: string) =>
+  s.replace(/\//g, '/\u200b').replace(/postponed|canceled|delayed|scheduled|halftime/i, (w) => {
+    const at = { p: 4, c: 3, d: 2, s: 5, h: 4 }[w[0]!.toLowerCase()]!;
+    return `${w.slice(0, at)}\u00ad${w.slice(at)}`;
+  });
+
+/** One game in a list: time | matchup | where to watch (just time and matchup once it's over). Compact rows put the
+ * watch line under the matchup. On a phone the teams are always two lines, away over home (layout.css). */
 export function GameRow({ game: g, label, compact = false }: { game: Game; label?: string; compact?: boolean }) {
-  const time = <Text as="span" size="small" mono tone={g.state === 'in' ? 'accent' : 'muted'}>{label ?? statusText(g)}</Text>;
+  const time = <Text as="span" size="small" mono tone={g.state === 'in' ? 'accent' : 'muted'}>{breakable(label ?? statusText(g))}</Text>;
   if (compact) {
     return (
-      <Row href={`/games/${g.id}`} start={time} startWidth="4.75rem" align="start">
+      <Row href={`/games/${g.id}`} className="game-row" start={time} startWidth="var(--ys-time-width, 4.75rem)" align="start">
         <Matchup game={g} size="medium" />
         <OddsInline game={g} />
         <WatchInline game={g} />
@@ -178,8 +186,9 @@ export function GameRow({ game: g, label, compact = false }: { game: Game; label
   return (
     <Row
       href={`/games/${g.id}`}
+      className="game-row"
       start={time}
-      startWidth="4.75rem"
+      startWidth="var(--ys-time-width, 4.75rem)"
       gap="large"
       detail={g.state === 'post' ? undefined : <WatchInline game={g} />}
       detailWidth={0.7}

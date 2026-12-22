@@ -30,13 +30,18 @@
 .plain { color: inherit; text-decoration: none; }
 .plain:hover { color: var(--ygg-text-accent); }
 
-/* Phone: section links spread across their own row; the three day buttons share one row; the footer stacks left-aligned
+/* Phone: section links spread across their own row; the three day buttons share one row;
+   games in a list put the away team over the home team, beside a narrow time column; the footer stacks left-aligned
    instead of wrapping ragged-right. */
 @media (max-width: 40rem) {
   header nav[aria-label="Main"] { justify-content: space-between; column-gap: 12px; }
   div:has(> .day-nav) { flex: 1 1 100%; }
   .day-nav { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); }
   .day-nav > a { justify-content: center; min-width: 0; padding-inline: 4px; white-space: nowrap; }
+  :root { --ys-time-width: 3.25rem; }
+  .game-row { column-gap: 12px; }
+  .game-teams { flex-direction: column; align-items: flex-start; }
+  .game-at { display: none; }
   .site-foot > div { flex-direction: column; gap: 12px; }
   .site-foot > div > div { text-align: start; }
   .foot-end { flex-direction: column; align-items: flex-start; gap: 12px; }
