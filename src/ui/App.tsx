@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect, type ReactNode } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router';
+import { useLayoutEffect, type ReactNode } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { EmptyState } from '@mozabes/ygg-ui';
 import { LeagueProvider, type UiLeague } from './league';
 import { AboutPage } from './pages/About';
@@ -15,11 +15,17 @@ import { SportsShell } from './Shell';
 
 const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1 } } });
 
-/** Scrolls to the part of a page a link names (/settings#odds); the router alone doesn't. */
-function ScrollToHash() {
+/**
+ * Opens a new page at the top, or at the part of it a link names (/settings#odds); the router alone
+ * does neither. Back and forward are left to the browser, which returns to where you were.
+ */
+function ScrollOnNavigate() {
   const { pathname, hash } = useLocation();
-  useEffect(() => {
+  const type = useNavigationType();
+  useLayoutEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' });
+    else if (type !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
+    // Only a change of page scrolls, not a change of navigation type.
   }, [pathname, hash]);
   return null;
 }
@@ -60,7 +66,7 @@ export function SportsApp({ league, masthead, pages = {}, routes = [] }: SportsA
             ))}
             <Route path="*" element={<EmptyState title="Nothing here" />} />
           </Routes>
-          <ScrollToHash />
+          <ScrollOnNavigate />
         </SportsShell>
       </LeagueProvider>
     </QueryClientProvider>

@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { EmptyState, Grid, Heading, Link, PageHeader, SimpleTable, Stack, Text, Toggle } from '@mozabes/ygg-ui';
+import { EmptyState, Grid, Heading, Link, SimpleTable, Stack, Text, Toggle, VisuallyHidden } from '@mozabes/ygg-ui';
 import type { StandingBase } from '../../core/types';
 import { useStandings } from '../api';
 import { Logo, MineDot, useNames } from '../components';
-import { formatLongDay } from '../format';
 import { useLeague, type StandingsTable } from '../league';
 
 function Table({ table, mine }: { table: StandingsTable<StandingBase>; mine: string[] }) {
@@ -67,22 +66,17 @@ export function StandingsPage() {
   const sections = rows.length > 0 ? cfg.sections(rows, view) : [];
   return (
     <Stack gap="3xLarge">
-      <PageHeader
-        title="The Standings"
-        size="5xLarge"
-        subtitle={data?.day ? <Text as="span" size="small" mono tone="muted">As of {formatLongDay(data.day)}</Text> : undefined}
-        actions={
-          cfg.views && cfg.views.length > 1 ? (
-            <Stack direction="row" gap="small" role="group" aria-label="Standings view">
-              {cfg.views.map((v) => (
-                <Toggle key={v.id} pressed={view === v.id} onPressedChange={() => setView(v.id)}>
-                  {v.label}
-                </Toggle>
-              ))}
-            </Stack>
-          ) : undefined
-        }
-      />
+      {/* The nav already says where you are; the heading is for screen readers. */}
+      <VisuallyHidden as="h1">Standings</VisuallyHidden>
+      {cfg.views && cfg.views.length > 1 && (
+        <Stack direction="row" gap="small" role="group" aria-label="Standings view">
+          {cfg.views.map((v) => (
+            <Toggle key={v.id} pressed={view === v.id} onPressedChange={() => setView(v.id)}>
+              {v.label}
+            </Toggle>
+          ))}
+        </Stack>
+      )}
       {isPending && <Text tone="muted">Loading…</Text>}
       {error && <EmptyState title="Couldn’t load standings" />}
       {data && rows.length === 0 && <EmptyState title="No standings yet" description="The server saves them after its first sync." />}
@@ -90,11 +84,13 @@ export function StandingsPage() {
         <>
           <Grid minColumnWidth={cfg.minSectionWidth ?? '100%'} gap="3xLarge">
             {sections.map((sec, k) => (
-              <Stack key={sec.title ?? k} gap="2xLarge">
+              <Stack key={sec.title ?? k} gap="medium">
                 {sec.title && <Heading level={2} size="3xLarge">{sec.title}</Heading>}
-                {sec.tables.map((t, j) => (
-                  <Table key={t.title ?? j} table={t} mine={teams} />
-                ))}
+                <Stack gap="2xLarge">
+                  {sec.tables.map((t, j) => (
+                    <Table key={t.title ?? j} table={t} mine={teams} />
+                  ))}
+                </Stack>
               </Stack>
             ))}
           </Grid>
