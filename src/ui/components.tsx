@@ -113,11 +113,11 @@ function TeamLine({ game: g, side, big, mine }: { game: Game; side: 'home' | 'aw
     <div className={`team-line ${win !== null && win !== abbr ? 'dim' : ''}`}>
       <Logo abbr={abbr} size={big ? 48 : 36} />
       <span className="team-line-name">
-        {side === 'home' && <Text as="span" size="small" tone="muted">at</Text>}
         {rank && <Text as="span" size="small" mono tone="muted">{rank}</Text>}
         <Text as="span" display size={big ? 'xLarge' : 'large'}>{shortName(abbr)}</Text>
         {mine.includes(abbr) && <MineDot />}
         {rec && <Text as="span" size="small" mono tone="muted">{rec}</Text>}
+        {side === 'away' && <Text as="span" size="small" tone="muted">at</Text>}
       </span>
       <Text as="span" display size={big ? '3xLarge' : '2xLarge'} className="team-line-score">{score ?? ''}</Text>
     </div>
@@ -176,7 +176,7 @@ export function FollowButton({ abbr, name }: { abbr: string; name: string }) {
 export function TeamList() {
   const { teamGroups } = useLeague();
   return (
-    <Grid minColumnWidth="17rem" gap="large">
+    <Grid minColumnWidth="19rem" gap="large">
       {teamGroups.map((grp) => (
         <Card key={grp.label} header={grp.label}>
           <Stack gap="small">

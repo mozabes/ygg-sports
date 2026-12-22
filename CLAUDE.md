@@ -46,7 +46,8 @@ npm run typecheck && npm test
   `bracket.path` when it gives a `bracket`), `Bracket` / `MatchupCard` (own CSS, `bracket.css`), formatters, and the layout pieces
   (`SportsShell`, `Masthead`, `DayNav`).
 - **`/ui/layout.css`** (every app) and **`/ui/content.css`** (every app but the NFL, which has its
-  own layouts): the NFL's look for the rest, as tokens (fonts, shapes, spacing) and shared rules; theme.css is colours only. Values that differ by app are `--ys-*` custom properties set in
+  own layouts): the NFL's card layout for the rest, with default tokens. Each league keeps
+  a style of its own in theme.css: fonts, corners, rule lines (`--ys-card-top`) and colours, not just colours. Values that differ by app are `--ys-*` custom properties set in
   the app's theme.css.
 
 Each app's main.tsx imports its fonts, `@mozabes/ygg-ui/styles`, then `ui/layout.css` (and

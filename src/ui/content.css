@@ -1,6 +1,6 @@
-/* The look of every app but the NFL, whose own layouts it copies: rounded cards on a tinted page, Barlow
-   Condensed headlines, plain section headings. Everything but colour is a token here; each app's
-   theme.css sets its colours. Import after layout.css, before theme.css. */
+/* The layout of every app but the NFL, whose own it copies: cards on a tinted page, plain section headings.
+   The tokens here are defaults. Each app's theme.css gives its league a style of its own: fonts, corners,
+   rule lines (--ys-card-top is a card's top edge) and colours. Import after layout.css, before theme.css. */
 
 :root {
   --ys-page-padding: 40px 0;
@@ -34,6 +34,9 @@
   --ygg-site-footer-fine-color: var(--ygg-text-muted);
   --ygg-site-footer-fine-size: 14px;
 }
+
+/* A card's top edge carries the league's rule. */
+:where(.page) [data-slot='card'] { border-top: var(--ys-card-top, 1px solid var(--ygg-card-border-color)); }
 
 /* Section headings, one size on every page. */
 .page > main section > div > h2 { font-size: var(--ygg-font-size-x-large); }
