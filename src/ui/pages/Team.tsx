@@ -49,7 +49,7 @@ export function TeamPage() {
         {isPending && <Text tone="muted">Loading…</Text>}
         {!isPending && played.length === 0 && <Text tone="muted">No finished games stored yet.</Text>}
         {played.length > 0 && (
-          <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono>
+          <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className={`game-log ${league.standings.compact ? 'compact' : ''}`}>
             <thead>
               <tr>
                 <th>Date</th>
@@ -72,10 +72,13 @@ export function TeamPage() {
                       <Link href={`/games/${g.id}`} data-row-link variant="muted">{formatShortDay(g.day)}</Link>
                     </td>
                     <td>
-                      <Stack direction="row" align="center" gap="small">
+                      <Stack direction="row" align="center" gap="xSmall">
                         <Text as="span" size="inherit" tone="muted" className="vs">{home ? 'vs' : 'at'}</Text>
                         <Logo abbr={home ? g.away : g.home} size={28} />
-                        <Text as="span" size="inherit" weight="semibold">{shortName(home ? g.away : g.home)}</Text>
+                        <Text as="span" size="inherit" weight="semibold" className="game-log-team">
+                          {league.standings.compact && <span className="on-phone">{home ? g.away : g.home}</span>}
+                          <span className={league.standings.compact ? 'off-phone' : undefined}>{shortName(home ? g.away : g.home)}</span>
+                        </Text>
                       </Stack>
                     </td>
                     <td><Text as="span" size="inherit" weight="semibold" tone={result.startsWith('W') ? 'accent' : 'default'}>{result}</Text></td>

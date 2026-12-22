@@ -56,8 +56,8 @@ export interface StandingsConfig<S> {
   columns: StandingsColumn<S>[];
   /** A rank before the logo: the row's seed, or its place in the table. */
   rank?: 'seed' | 'place';
-  /** The team column's heading; none by default. */
-  teamHeading?: string;
+  /** For long names or many columns: tighter cells, and on a phone the abbreviation in place of the name. */
+  compact?: boolean;
   /** How the team is named in a row. */
   teamLabel?: 'city' | 'name';
   /** A mark after the team (a clinch letter). */

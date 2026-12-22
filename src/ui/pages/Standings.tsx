@@ -9,11 +9,16 @@ function Table({ table, mine }: { table: StandingsTable<StandingBase>; mine: str
   const { standings: cfg } = useLeague();
   const { team } = useNames();
   return (
-    <Card header={table.title} className="standings-card">
+    <Card header={table.title} className={`standings-card ${cfg.compact ? 'compact' : ''}`}>
       <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono stickyColumn>
         <thead>
           <tr>
-            {cfg.teamHeading ? <th>{cfg.teamHeading}</th> : <th aria-label="Team" />}
+            <th>
+              <Stack direction="row" align="center" gap="small" as="span">
+                {cfg.rank && <span className="seed">#</span>}
+                Team
+              </Stack>
+            </th>
             {cfg.columns.map((c) => (
               <th key={c.label} data-align="end">{c.label}</th>
             ))}
@@ -34,8 +39,10 @@ function Table({ table, mine }: { table: StandingsTable<StandingBase>; mine: str
                   <Stack direction="row" align="center" gap="small">
                     {rank !== null && <Text as="span" size="xSmall" tone="faint" className="seed">{rank}</Text>}
                     <Logo abbr={s.team} size={28} />
-                    <Link href={`/teams/${s.team}`} data-row-link className="plain">
-                      <Text as="span" size="small" weight="semibold" tone="inherit">{t ? (cfg.teamLabel === 'city' ? t.city || t.name : t.name) : s.team}</Text>
+                    <Link href={`/teams/${s.team}`} data-row-link className="plain" aria-label={cfg.compact ? t?.name : undefined}>
+                      <Text as="span" size="small" weight="semibold" tone="inherit">{cfg.compact && <span className="on-phone">{s.team}</span>}
+                        <span className={cfg.compact ? 'off-phone' : undefined}>{t ? (cfg.teamLabel === 'city' ? t.city || t.name : t.name) : s.team}</span>
+                      </Text>
                     </Link>
                     {cfg.badge?.(s)}
                     {mine.includes(s.team) && <MineDot />}

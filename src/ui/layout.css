@@ -37,14 +37,25 @@
 .team-line-name { display: inline-flex; align-items: baseline; gap: 4px 10px; min-width: 0; flex-wrap: wrap; }
 .team-line-score { font-variant-numeric: tabular-nums; }
 
-/* Phone: section links spread across their own row; the three day buttons share one row; the footer stacks left-aligned
-   instead of wrapping ragged-right. */
+/* A team's game log: when, who and the result sit together at the start; spare width goes to the numbers. */
+.game-log :is(th, td):nth-child(-n + 3) { width: 1%; }
+.game-log :is(th, td):first-child { padding-inline: 0 0.625rem; }
+.game-log :is(th, td):nth-child(2) { padding-inline: 0 0.875rem; }
+.game-log :is(th, td):nth-child(3) { padding-inline-start: 0; }
+.game-log-team { font-family: var(--ygg-font-sans); }
+
+/* Phone: section links spread across their own row; the three day buttons share one row; the footer stacks right-aligned
+   instead of wrapping. */
 @media (max-width: 40rem) {
   header nav[aria-label="Main"] { justify-content: space-between; column-gap: 12px; }
   div:has(> .day-nav) { flex: 1 1 100%; }
   .day-nav { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); }
   .day-nav > a { justify-content: center; min-width: 0; padding-inline: 4px; white-space: nowrap; }
-  .site-foot > div { flex-direction: column; gap: 12px; }
-  .site-foot > div > div { text-align: start; }
-  .foot-end { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .game-log :is(th, td) { font-size: 14px; }
+  .game-log th { letter-spacing: 0; }
+  .game-log :is(th, td):nth-child(n + 3) { padding-inline-end: 0.5rem; }
+  .game-log :is(th, td):nth-child(n + 4) { padding-inline-start: 0.25rem; }
+  .game-log :is(th, td):last-child { padding-inline-end: 0; }
+  .site-foot > div { flex-direction: column; align-items: flex-end; gap: 12px; text-align: end; }
+  .foot-end { flex-direction: column; align-items: flex-end; gap: 12px; }
 }

@@ -50,7 +50,13 @@
 .standings-card > [data-slot='card-body'] { padding-inline: 0; }
 .standings-card :is(td, th):first-child { padding-left: 1.375rem; }
 .standings-card :is(td, th):last-child { padding-right: 1.375rem; }
-.seed { min-width: 1.5em; }
+.standings-card > [data-slot='card-header'] { padding-bottom: 0; }
+.standings-card > [data-slot='card-body'] { padding-top: 0.5rem; }
+/* The rank column is as wide over the heading's # as over the ranks, whatever their type sizes. */
+.seed { min-width: 1.125rem; }
+.standings-card.compact :is(td, th):not(:first-child, :last-child) { padding-inline: 0.5rem; }
+.standings-card.compact :is(td, th):last-child { padding-left: 0.5rem; }
+.on-phone { display: none; }
 .vs { min-width: 1.75em; }
 .narrow-copy { max-width: 46rem; }
 
@@ -69,5 +75,11 @@
 .plain-list { list-style: none; margin: 0; padding: 0; }
 
 @media (max-width: 40rem) {
+  .on-phone { display: inline; }
+  .off-phone { display: none; }
+  .standings-card.compact :is(td, th) { font-size: 13px; letter-spacing: 0; }
+  .standings-card.compact :is(td, th):not(:first-child, :last-child) { padding-inline: 5px; }
+  .standings-card.compact :is(td, th):first-child { padding-inline: 12px 4px; }
+  .standings-card.compact :is(td, th):last-child { padding-inline: 5px 12px; }
   .scoreboard-name { font-size: var(--ygg-font-size-large); }
 }
