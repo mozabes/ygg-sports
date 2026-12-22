@@ -1,10 +1,10 @@
-import { AspectRatio, Button, Card, EmptyState, Eyebrow, Grid, Heading, Link, PlayIcon, Section, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
+import { AspectRatio, Button, Card, EmptyState, Eyebrow, Grid, Heading, Link, PlayIcon, Section, SimpleTable, Stack, Tag, Text } from '@mozabes/ygg-ui';
 import { useParams } from 'react-router';
 import { easternDay } from '../../core/days';
 import { venueName } from '../../core/places';
 import type { Broadcast, GameDetail, PlayerGroup, TeamBox } from '../../core/types';
 import { useGame } from '../api';
-import { Logo, useNames, WatchBlock } from '../components';
+import { GameTag, Logo, useNames, WatchBlock } from '../components';
 import { formatLongDay, startTime, statusText, winner } from '../format';
 import { useLeague } from '../league';
 import { OddsTable, oddsTitle, useOdds } from '../odds';
@@ -143,14 +143,14 @@ function Highlights({ g }: { g: GameDetail }) {
 
 function OddsSection({ game }: { game: GameDetail }) {
   const odds = useOdds(game);
-  return odds && <Section title={oddsTitle(game)} divider="heavy"><OddsTable game={game} odds={odds} /></Section>;
+  return odds && <Section title={oddsTitle(game)}><OddsTable game={game} odds={odds} /></Section>;
 }
 
 /** One game: the scoreboard, where to watch, highlights, odds, line score, team stats, box score, broadcasts. */
 export function GamePage() {
   const league = useLeague();
   const cfg = league.game;
-  const { teamName } = useNames();
+  const { shortName, teamName } = useNames();
   const id = useParams().id ?? '';
   const { data: g, isPending, error } = useGame(id);
   if (isPending) return <Text tone="muted">Loading…</Text>;
@@ -166,45 +166,48 @@ export function GamePage() {
     : null;
 
   const side = (abbr: string, score: number | null, rec: string | null) => (
-    <Stack align="center" gap="small" className="scoreboard-team">
-      <Link href={`/teams/${abbr}`} className="plain">
-        <Stack align="center" gap="small" as="span">
-          <Logo abbr={abbr} size={96} />
-          <Eyebrow marker={false}>{teamName(abbr)}</Eyebrow>
-        </Stack>
-      </Link>
-      <Text as="span" size="6xLarge" display tone={win && win !== abbr ? 'faint' : 'default'}>{score ?? abbr}</Text>
-      <Text as="span" size="xSmall" mono tone="muted">{rec ?? ''}</Text>
-    </Stack>
+    <Link href={`/teams/${abbr}`} className={`plain scoreboard-team ${win && win !== abbr ? 'dim' : ''}`}>
+      <Logo abbr={abbr} size={88} />
+      <Text as="span" size="2xLarge" display tone="inherit" className="scoreboard-name">{shortName(abbr)}</Text>
+      {rec && <Text as="span" size="small" mono tone="muted">{rec}</Text>}
+      <Text as="span" size="4xLarge" display tone="inherit">{score ?? ''}</Text>
+    </Link>
   );
 
   return (
     <Stack gap="3xLarge">
-      <Stack gap="2xLarge">
-        <Text size="small" mono tone="muted">
-          {when && <>{when} · </>}
-          <Link href={league.schedule === 'day' ? (g.day === easternDay() ? '/' : `/day/${g.day}`) : '/'} variant="muted">{formatLongDay(g.day)}</Link> · {startTime(g.start)}
-          {g.venue && ` · ${venueName(g)}`}
-        </Text>
+      <Stack gap="xSmall">
+        <Eyebrow>
+          {/* One span, so a long line wraps as text. */}
+          <span>
+            {when && <>{when} · </>}
+            <Link href={league.schedule === 'day' ? (g.day === easternDay() ? '/' : `/day/${g.day}`) : '/'} variant="muted">{formatLongDay(g.day)}</Link> · {startTime(g.start)}
+            {g.venue && ` · ${venueName(g)}`}
+          </span>
+        </Eyebrow>
+        <Heading level={1} size="3xLarge">{teamName(g.away)} at {teamName(g.home)}</Heading>
+        {cfg.tag?.(g) && <Stack direction="row"><GameTag game={g} /></Stack>}
+      </Stack>
+      <Card>
         <div className="scoreboard">
           {side(g.away, g.awayScore, g.awayRecord)}
-          <Stack align="center" gap="small">
-            <Text as="span" size="2xLarge" display tone={g.state === 'in' ? 'accent' : 'default'}>{statusText(g)}</Text>
-            <Text as="span" size="xSmall" mono tone="muted">{g.away} at {g.home}</Text>
-            {cfg.tag?.(g) && <Text as="span" size="xSmall" mono tone="accent">{cfg.tag(g)}</Text>}
-          </Stack>
+          <div className="scoreboard-mid">
+            {g.state === 'in' && <Tag variant="warning" pill>Live</Tag>}
+            <Text as="span" size="xLarge" display>{statusText(g)}</Text>
+            <Text as="span" size="small" tone="muted">at</Text>
+          </div>
           {side(g.home, g.homeScore, g.homeRecord)}
         </div>
-      </Stack>
+      </Card>
 
       {g.state !== 'post' && (
-        <Section divider="heavy" aria-label="Where to watch">
+        <Section aria-label="Where to watch">
           <WatchBlock game={g} />
         </Section>
       )}
 
       {g.highlights.length > 0 && (
-        <Section title="Highlights" divider="heavy">
+        <Section title="Highlights">
           <Highlights g={g} />
         </Section>
       )}
@@ -212,7 +215,7 @@ export function GamePage() {
       <OddsSection game={g} />
 
       {g.state !== 'pre' && g.homeLines.length > 0 && (
-        <Section title="Line score" divider="heavy">
+        <Section title="Line score">
           <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono>
             <thead>
               <tr>
@@ -237,7 +240,7 @@ export function GamePage() {
       )}
 
       {away && home && cfg.boxStats.some((s) => away.stats[s.key] !== undefined) && (
-        <Section title="Team stats" divider="heavy">
+        <Section title="Team stats">
           <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="compare">
             <thead>
               <tr>
@@ -277,7 +280,7 @@ export function GamePage() {
       )}
 
       {away && home && (away.groups.length > 0 || home.groups.length > 0) && (
-        <Section title={`Box score${g.state === 'in' ? ' · live' : ''}`} divider="heavy">
+        <Section title={`Box score${g.state === 'in' ? ' · live' : ''}`}>
           <Stack gap="3xLarge">
             <TeamPlayers box={away} />
             <TeamPlayers box={home} />
@@ -285,7 +288,7 @@ export function GamePage() {
         </Section>
       )}
 
-      <Section title="Broadcasts" divider>
+      <Section title="Broadcasts">
         {g.broadcasts.length === 0 ? (
           <Text tone="muted">None listed{g.state === 'pre' ? ' yet' : ''}.</Text>
         ) : (

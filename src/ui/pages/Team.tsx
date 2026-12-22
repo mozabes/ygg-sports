@@ -1,7 +1,7 @@
 import { EmptyState, Grid, Link, PageHeader, Row, RowList, Section, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
 import { useParams } from 'react-router';
 import { useStandings, useTeamGames } from '../api';
-import { FollowButton, GameFeature, Logo, useNames } from '../components';
+import { FollowButton, GameCard, Logo, useNames } from '../components';
 import { formatShortDay, startTime } from '../format';
 import { useLeague } from '../league';
 
@@ -26,27 +26,26 @@ export function TeamPage() {
 
   return (
     <Stack gap="3xLarge">
-      <PageHeader
-        eyebrow={<Logo abbr={t.abbr} size={112} />}
-        title={teamName(abbr)}
-        size="5xLarge"
-        subtitle={
-          <Text as="span" size="small" mono tone="muted">
-            {[league.standings.teamSummary(abbr, s, rows), data && league.seasonLabel(data.season)].filter(Boolean).join(' · ')}
-          </Text>
-        }
-        actions={<FollowButton abbr={t.abbr} name={t.name} />}
-      />
+      <Stack direction="row" align="center" gap="xLarge" wrap>
+        <Logo abbr={t.abbr} size={112} />
+        <PageHeader
+          title={teamName(abbr)}
+          size="4xLarge"
+          subtitle={[league.standings.teamSummary(abbr, s, rows), data && league.seasonLabel(data.season)].filter(Boolean).join(' · ')}
+          actions={<FollowButton abbr={t.abbr} name={t.name} />}
+          style={{ flex: '1 1 16rem' }}
+        />
+      </Stack>
 
       {next && (
         <Section title={live ? 'Live now' : 'Next up'} size="large">
           <Grid minColumnWidth="20rem">
-            <GameFeature game={next} mine={teams} />
+            <GameCard game={next} mine={teams} big label={formatShortDay(next.day)} />
           </Grid>
         </Section>
       )}
 
-      <Section title="Game log" size="large" divider="heavy">
+      <Section title="Game log" size="large">
         {isPending && <Text tone="muted">Loading…</Text>}
         {!isPending && played.length === 0 && <Text tone="muted">No finished games stored yet.</Text>}
         {played.length > 0 && (
@@ -79,7 +78,7 @@ export function TeamPage() {
                         <Text as="span" size="inherit" weight="semibold">{shortName(home ? g.away : g.home)}</Text>
                       </Stack>
                     </td>
-                    <td><Text as="span" size="inherit" weight="semibold" tone={result.startsWith('W') ? 'default' : 'accent'}>{result}</Text></td>
+                    <td><Text as="span" size="inherit" weight="semibold" tone={result.startsWith('W') ? 'accent' : 'default'}>{result}</Text></td>
                     <td data-align="end">{us}–{them}</td>
                     <td data-align="end"><Text as="span" size="inherit" tone="muted">{(home ? g.homeRecord : g.awayRecord) ?? ''}</Text></td>
                   </tr>
@@ -91,7 +90,7 @@ export function TeamPage() {
       </Section>
 
       {upcoming.length > 1 && (
-        <Section title="Coming up" size="large" divider>
+        <Section title="Coming up" size="large">
           <RowList>
             {upcoming.slice(next === upcoming[0] ? 1 : 0, 11).map((g) => (
               <Row

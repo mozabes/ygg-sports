@@ -1,11 +1,11 @@
 import { useMemo, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
-import { Button, Details, EmptyState, Heading, PageHeader, RowList, Stack, Text } from '@mozabes/ygg-ui';
+import { Button, Details, EmptyState, Heading, PageHeader, Stack, Text } from '@mozabes/ygg-ui';
 import { buildBracket, type Bracket as BracketModel, type Matchup } from '../../core/bracket';
 import type { Game } from '../../core/types';
 import { usePostseason } from '../api';
 import { Bracket } from '../Bracket';
-import { GameRow, useNames } from '../components';
+import { GameGrid, useNames } from '../components';
 import { formatShortDay, zoneName } from '../format';
 import { useLeague } from '../league';
 
@@ -42,8 +42,8 @@ export function PlayoffsPage({ after }: { after?: ReactNode }) {
     <Stack gap="3xLarge">
       <PageHeader
         title={cfg.title}
-        size="5xLarge"
-        subtitle={<Text as="span" size="small" mono tone="muted">{subtitle}</Text>}
+        size="4xLarge"
+        subtitle={subtitle}
         actions={
           seasons.length > 1 ? (
             <Stack direction="row" gap="medium" wrap>
@@ -96,11 +96,7 @@ function EveryGame<G extends Game>({ bracket }: { bracket: BracketModel<G> }) {
                       {m.teams.map((s) => (s.team ? shortName(s.team) : 'TBD')).join(' v ')}
                     </Text>
                   )}
-                  <RowList>
-                    {m.games.map((g, n) => (
-                      <GameRow key={g.id} game={g} label={m.bestOf > 1 ? `Game ${n + 1}` : formatShortDay(g.day)} />
-                    ))}
-                  </RowList>
+                  <GameGrid games={m.games} label={(g, n) => (m.bestOf > 1 ? `Game ${n + 1}` : formatShortDay(g.day))} />
                 </Stack>
               ))}
             </Stack>

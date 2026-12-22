@@ -41,12 +41,12 @@ npm run typecheck && npm test
   `LeagueProvider`, shell, routes; a league can replace any page and add its own), the `UiLeague`
   config (words, watch, box columns, standings sections and columns, About copy), data hooks
   (`useGames({ day } | { week })`, `useGame`, `useStandings`, `useTeamGames`, `useLeagueData`),
-  pregame and closing odds (`OddsInline`, `OddsTable`, `useOdds`; off with the `odds` pref), components (`Logo`, `GameFeature`, `GameRow`, `WatchBlock`, `TeamList`, `MineDot`, `GameTag`),
+  pregame and closing odds (`OddsInline`, `OddsTable`, `useOdds`; off with the `odds` pref), components (`Logo`, `GameCard`, `GameGrid`, `WatchBlock`, `TeamList`, `MineDot`, `GameTag`),
   pages (Day, Week, Game, Team, Standings, Settings, About, and Playoffs at the league's
   `bracket.path` when it gives a `bracket`), `Bracket` / `MatchupCard` (own CSS, `bracket.css`), formatters, and the layout pieces
   (`SportsShell`, `Masthead`, `DayNav`).
 - **`/ui/layout.css`** (every app) and **`/ui/content.css`** (every app but the NFL, which has its
-  own layouts): the shared rules. Values that differ by app are `--ys-*` custom properties set in
+  own layouts): the NFL's look for the rest, as tokens (fonts, shapes, spacing) and shared rules; theme.css is colours only. Values that differ by app are `--ys-*` custom properties set in
   the app's theme.css.
 
 Each app's main.tsx imports its fonts, `@mozabes/ygg-ui/styles`, then `ui/layout.css` (and

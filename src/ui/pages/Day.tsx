@@ -1,34 +1,29 @@
-import { EmptyState, Grid, Heading, Link, PageHeader, RowList, Section, Stack, Text } from '@mozabes/ygg-ui';
+import { EmptyState, Heading, Link, PageHeader, Section, Stack, Text } from '@mozabes/ygg-ui';
 import { useParams } from 'react-router';
 import { addDays, easternDay, isDay } from '../../core/days';
 import type { Game } from '../../core/types';
 import { useGames } from '../api';
-import { GameFeature, GameRow } from '../components';
+import { GameGrid } from '../components';
 import { DayNav } from '../DayNav';
 import { dayTitle, formatLongDay, formatShortDay, formatWeekday, formatWeekdayLong, zoneName } from '../format';
 import { useLeague } from '../league';
 
-/** The day before or after, beside the main day. */
+/** The day before or after, under the main day. */
 function Neighbor({ day, title, games }: { day: string; title: string; games: Game[] }) {
   return (
-    <Stack as="section" gap="medium">
+    <Stack as="section" gap="large">
       <Stack direction="row" justify="between" align="baseline" gap="medium">
-        <Heading level={2} size="2xLarge">{title}</Heading>
+        <Heading level={2} size="xLarge">{title}</Heading>
         <Link href={day === easternDay() ? '/' : `/day/${day}`} variant="muted">
-          <Text as="span" size="xSmall" mono tone="inherit">{formatWeekday(day)} {formatShortDay(day)} →</Text>
+          <Text as="span" size="small" tone="inherit">{formatWeekday(day)} {formatShortDay(day)} →</Text>
         </Link>
       </Stack>
-      <RowList>
-        {games.map((g) => (
-          <GameRow key={g.id} game={g} compact />
-        ))}
-      </RowList>
-      {games.length === 0 && <Text tone="muted">No games.</Text>}
+      {games.length > 0 ? <GameGrid games={games} /> : <Text tone="muted">No games.</Text>}
     </Stack>
   );
 }
 
-/** One day's games: your teams' as features, the rest as rows, and the days either side. */
+/** One day's games: your teams' big, the rest as cards, and the days either side. */
 export function DayPage() {
   const league = useLeague();
   const params = useParams();
@@ -58,8 +53,8 @@ export function DayPage() {
     <Stack gap="3xLarge">
       <PageHeader
         title={<Text as="span" size="inherit" tone={quiet ? 'accent' : 'inherit'}>{quiet ? `No games ${isToday ? league.days.today.toLowerCase() : formatLongDay(day)}` : dayTitle(day, league.days)}</Text>}
-        size="5xLarge"
-        subtitle={quiet && isToday ? undefined : <Text as="span" size="small" mono tone="muted">{summary}</Text>}
+        size="4xLarge"
+        subtitle={quiet && isToday ? undefined : summary}
         actions={<DayNav day={day} today={today} label={(d) => `${formatWeekday(d)} ${formatShortDay(d)}`} />}
       />
 
@@ -77,33 +72,23 @@ export function DayPage() {
 
       {mine.length > 0 && (
         <Section title="Your teams" size="large">
-          <Grid minColumnWidth="20rem" gap="3xLarge">
-            {mine.map((g) => (
-              <GameFeature key={g.id} game={g} mine={prefs.teams} />
-            ))}
-          </Grid>
+          <GameGrid games={mine} big />
         </Section>
       )}
 
       {rest.length > 0 && (
-        <Section title={mine.length > 0 ? 'Around the league' : 'All games'} size="large" divider={mine.length > 0 ? 'heavy' : false}>
-          <RowList>
-            {rest.map((g) => (
-              <GameRow key={g.id} game={g} />
-            ))}
-          </RowList>
+        <Section title={mine.length > 0 ? 'Around the league' : 'All games'} size="large">
+          <GameGrid games={rest} />
         </Section>
       )}
 
-      {/* The day before and after: beside every day (titled by weekday), or on today only. Held until
+      {/* The day before and after: under every day (titled by weekday), or on today only. Held until
           all three days are in, so nothing on screen gets pushed down. */}
       {(always || isToday) && !main.isPending && !before.isPending && !after.isPending && (
-        <Section divider={!quiet} aria-label="The day before and after">
-          <Grid minColumnWidth="30rem" gap="3xLarge">
-            <Neighbor day={prev} title={isToday ? league.days.yesterday : formatWeekdayLong(prev)} games={before.data?.games ?? []} />
-            <Neighbor day={next} title={isToday ? league.days.tomorrow : formatWeekdayLong(next)} games={after.data?.games ?? []} />
-          </Grid>
-        </Section>
+        <>
+          <Neighbor day={prev} title={isToday ? league.days.yesterday : formatWeekdayLong(prev)} games={before.data?.games ?? []} />
+          <Neighbor day={next} title={isToday ? league.days.tomorrow : formatWeekdayLong(next)} games={after.data?.games ?? []} />
+        </>
       )}
 
       {isToday && allQuiet && league.offseason}

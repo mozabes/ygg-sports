@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { EmptyState, Grid, Heading, Link, SimpleTable, Stack, Text, Toggle, VisuallyHidden } from '@mozabes/ygg-ui';
+import { Card, EmptyState, Grid, Heading, Link, SimpleTable, Stack, Text, Toggle, VisuallyHidden } from '@mozabes/ygg-ui';
 import type { StandingBase } from '../../core/types';
 import { useStandings } from '../api';
 import { Logo, MineDot, useNames } from '../components';
@@ -9,8 +9,7 @@ function Table({ table, mine }: { table: StandingsTable<StandingBase>; mine: str
   const { standings: cfg } = useLeague();
   const { team } = useNames();
   return (
-    <Stack as="section" aria-label={table.title ?? 'Standings'} gap="small">
-      {table.title && <Heading level={3} size="xLarge" tone="muted">{table.title}</Heading>}
+    <Card header={table.title} className="standings-card">
       <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono stickyColumn>
         <thead>
           <tr>
@@ -52,7 +51,7 @@ function Table({ table, mine }: { table: StandingsTable<StandingBase>; mine: str
           })}
         </tbody>
       </SimpleTable>
-    </Stack>
+    </Card>
   );
 }
 
@@ -86,7 +85,7 @@ export function StandingsPage() {
             {sections.map((sec, k) => (
               <Stack key={sec.title ?? k} gap="medium">
                 {sec.title && <Heading level={2} size="3xLarge">{sec.title}</Heading>}
-                <Stack gap="2xLarge">
+                <Stack gap="large">
                   {sec.tables.map((t, j) => (
                     <Table key={t.title ?? j} table={t} mine={teams} />
                   ))}

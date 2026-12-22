@@ -74,7 +74,7 @@ export function useAboutSections(): { title: string; body: ReactNode }[] {
 export function AboutPage() {
   return (
     <Stack gap="3xLarge">
-      <PageHeader title="About this site" size="5xLarge" />
+      <PageHeader title="About this site" size="4xLarge" />
       <Container size="small" centered={false} gutter={false}>
         <Stack gap="3xLarge">
           {useAboutSections().map((s) => <Section key={s.title} title={s.title} size="medium">{s.body}</Section>)}

@@ -1,36 +1,67 @@
-/* Rules for the page content of every app but the NFL, which
-   share their components' markup. ygg-nfl has its own versions and doesn't import this.
-   Import after layout.css. */
+/* The look of every app but the NFL, whose own layouts it copies: rounded cards on a tinted page, Barlow
+   Condensed headlines, plain section headings. Everything but colour is a token here; each app's
+   theme.css sets its colours. Import after layout.css, before theme.css. */
 
-/* "Following" dot, centred on the capitals. */
-.with-dot { display: inline-flex; align-items: center; gap: 0.35em; }
-.mine-dot { display: inline-block; flex: none; width: 0.4em; height: 0.4em; min-width: 8px; min-height: 8px; border-radius: 50%; background: var(--ygg-text-accent); }
+:root {
+  --ys-page-padding: 40px 0;
+  --ys-foot-font: var(--ygg-font-sans);
+  --ygg-font-sans: 'Barlow', system-ui, sans-serif;
+  --ygg-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ygg-font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --ygg-heading-font-weight: 700;
+  --ygg-heading-text-transform: uppercase;
+  --ygg-heading-letter-spacing: 0.01em;
+  --ygg-table-header-text-transform: uppercase;
+  --ygg-table-header-letter-spacing: 0.06em;
 
-/* The space above a section's rule is about what's below it, in place of the page's full gap.
-   Less after a list of games, whose last row has its own padding. */
-.page > main > div > section + section { margin-top: calc(2.25rem - var(--ygg-spacing-3x-large)); }
-.page > main > div > section:has(> ul:last-child) + section { margin-top: calc(1.5rem - var(--ygg-spacing-3x-large)); }
+  --ygg-border-radius-small: 6px;
+  --ygg-border-radius-medium: 10px;
+  --ygg-border-radius-large: 14px;
+  --ygg-card-border-radius: 14px;
+  --ygg-button-border-radius: 999px;
+  --ygg-card-shadow: none;
+  --ygg-card-body-padding: 1.25rem 1.375rem;
+  --ygg-button-font-weight: var(--ygg-font-weight-semibold);
+  --ygg-container-max: 76rem;
+  --ygg-section-space: 0; /* pages are Stacks; their gap spaces the sections */
 
-/* Feature cards: a heavy rule on top, like a box on the sports page. */
-.feature { padding-top: 24px; border-width: 2px 0 0; border-color: var(--ygg-text-strong); color: inherit; }
-.feature:hover { color: var(--ygg-text-accent); }
+  --ygg-link-hover-color: var(--ygg-text-accent);
+  --ygg-navbar-background: var(--ygg-panel-background-color);
+  --ygg-navbar-link-color: var(--ygg-text-muted);
+  --ygg-navbar-link-hover-color: var(--ygg-text-strong);
+  --ygg-navbar-active-color: var(--ygg-text-strong);
+  --ygg-site-footer-padding-block: 28px;
+  --ygg-site-footer-fine-color: var(--ygg-text-muted);
+  --ygg-site-footer-fine-size: 14px;
+}
 
-/* Standings: rank column and "vs/at" stay a fixed width so names line up. */
+/* Section headings, one size on every page. */
+.page > main section > div > h2 { font-size: var(--ygg-font-size-x-large); }
+
+/* "Following" dot, centred on its line. */
+.mine-dot { display: inline-block; align-self: center; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ygg-text-accent); }
+
+/* Standings: the table fills its card; rank column and "vs/at" stay a fixed width so names line up. */
+.standings-card { --ygg-table-sticky-background: var(--ygg-panel-background-color); }
+.standings-card :is(td, th):first-child { padding-left: 0; }
 .seed { min-width: 1.5em; }
 .vs { min-width: 1.75em; }
 .narrow-copy { max-width: 46rem; }
 
-/* Settings: one line per team with hairlines between. */
-.team-grid { column-gap: 48px; }
-.team-cell { padding-block: 12px; border-bottom: 1px solid var(--ygg-surface-border-soft-color); }
-
 /* Game page: the scoreboard and the side-by-side team stats. */
-.scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(12px, 4vw, 40px); }
+.scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(10px, 3vw, 24px); }
+.scoreboard-team { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; text-align: center; }
+.scoreboard-team.dim { color: var(--ygg-text-muted); }
+.scoreboard-mid { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .compare { width: auto; min-width: min(100%, 520px); margin-inline: auto; }
 .compare td { color: var(--ygg-text-muted); }
-.compare td:nth-child(2) { padding-inline: clamp(12px, 4vw, 40px); text-align: center; font-family: var(--ygg-font-sans); }
+.compare td:nth-child(2) { padding-inline: clamp(12px, 4vw, 32px); text-align: center; font-family: var(--ygg-font-sans); }
 .compare td:last-child, .compare th:last-child { text-align: right; }
 .compare .lead { font-weight: 600; color: var(--ygg-text-strong); }
-.video { width: 100%; max-width: 960px; margin-inline: auto; background: var(--ygg-surface-raised-color); }
-.video iframe { width: 100%; height: 100%; border: 0; }
+.video { width: 100%; max-width: 880px; margin-inline: auto; background: var(--ygg-surface-raised-color); }
+.video iframe { width: 100%; height: 100%; border: 0; border-radius: var(--ygg-border-radius-large); }
 .plain-list { list-style: none; margin: 0; padding: 0; }
+
+@media (max-width: 40rem) {
+  .scoreboard-name { font-size: var(--ygg-font-size-large); }
+}

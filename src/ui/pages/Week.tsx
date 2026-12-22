@@ -1,8 +1,8 @@
-import { Button, EmptyState, Grid, Heading, Link, PageHeader, RowList, Section, Stack, Text } from '@mozabes/ygg-ui';
+import { Button, EmptyState, Eyebrow, Heading, Link, PageHeader, Section, Stack, Text } from '@mozabes/ygg-ui';
 import { useParams } from 'react-router';
 import type { Game, WeekRef } from '../../core/types';
 import { useGames } from '../api';
-import { GameFeature, GameRow, Logo, useNames } from '../components';
+import { GameGrid, Logo, useNames } from '../components';
 import { formatLongDay, formatShortDay, zoneName } from '../format';
 import { useLeague } from '../league';
 
@@ -13,7 +13,7 @@ function byDay(games: Game[]) {
   return [...days].map(([day, list]) => ({ day, games: list }));
 }
 
-/** One week's games: your teams' as features, the rest by day (finished ones last while any are still to play), and who's on bye. */
+/** One week's games: your teams' big, the rest by day (finished ones last while any are still to play), and who's on bye. */
 export function WeekPage() {
   const league = useLeague();
   const weeks = league.weeks!;
@@ -42,7 +42,6 @@ export function WeekPage() {
   const last = d.games[d.games.length - 1]?.day;
   const range = first && last ? (first === last ? formatShortDay(first) : `${formatShortDay(first)} – ${formatShortDay(last)}`) : '';
   const summary = [
-    `${league.seasonLabel(d.season)}${isCurrent ? ' · this week' : ''}`,
     range,
     `${d.games.length} game${d.games.length === 1 ? '' : 's'}`,
     mine.length > 0 ? `${mine.length} with your teams` : '',
@@ -52,9 +51,10 @@ export function WeekPage() {
   return (
     <Stack gap="3xLarge">
       <PageHeader
+        eyebrow={<Eyebrow>{league.seasonLabel(d.season)}{isCurrent ? ' · this week' : ''}</Eyebrow>}
         title={weeks.weekName(w)}
-        size="5xLarge"
-        subtitle={<Text as="span" size="small" mono tone="muted">{summary}</Text>}
+        size="4xLarge"
+        subtitle={summary}
         actions={
           // Three slots, like the day buttons: the week before, this week (or back to it), the week after.
           <Stack as="nav" direction="row" gap="small" wrap aria-label="Weeks" className="day-nav">
@@ -71,35 +71,23 @@ export function WeekPage() {
 
       {mine.length > 0 && (
         <Section title="Your teams" size="large">
-          <Grid minColumnWidth="20rem" gap="3xLarge">
-            {mine.map((g) => (
-              <GameFeature key={g.id} game={g} mine={prefs.teams} />
-            ))}
-          </Grid>
+          <GameGrid games={mine} big />
         </Section>
       )}
 
-      {byDay(ahead).map(({ day, games }, i) => (
-        <Section key={day} title={formatLongDay(day)} size="large" divider={i > 0 || mine.length > 0 ? 'heavy' : false}>
-          <RowList>
-            {games.map((g) => (
-              <GameRow key={g.id} game={g} />
-            ))}
-          </RowList>
+      {byDay(ahead).map(({ day, games }) => (
+        <Section key={day} title={formatLongDay(day)} size="large">
+          <GameGrid games={games} />
         </Section>
       ))}
 
       {finished.length > 0 && (
-        <Section title="Finished" size="large" divider="heavy">
+        <Section title="Finished" size="large">
           <Stack gap="2xLarge">
             {finished.map(({ day, games }) => (
               <Stack key={day} as="section" gap="small">
                 <Heading level={3} size="xLarge" tone="muted">{formatLongDay(day)}</Heading>
-                <RowList>
-                  {games.map((g) => (
-                    <GameRow key={g.id} game={g} />
-                  ))}
-                </RowList>
+                <GameGrid games={games} />
               </Stack>
             ))}
           </Stack>
@@ -107,7 +95,7 @@ export function WeekPage() {
       )}
 
       {d.byes.length > 0 && (
-        <Section title="On bye" size="medium" divider>
+        <Section title="On bye" size="large">
           <Stack direction="row" gap="2xLarge" wrap>
             {d.byes.map((t) => (
               <Link key={t} href={`/teams/${t}`} className="plain">

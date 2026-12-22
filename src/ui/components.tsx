@@ -1,6 +1,7 @@
 /** The pieces every page is made of: logos, game rows and cards, where-to-watch, the team list. */
 import { useMemo } from 'react';
-import { Card, Divider, Eyebrow, Grid, Heading, Image, Link, Row, Stack, Tag, Text, Toggle } from '@mozabes/ygg-ui';
+import { Card, Divider, Eyebrow, Grid, Image, Link, Stack, Tag, Text, Toggle } from '@mozabes/ygg-ui';
+import { venueName } from '../core/places';
 import type { Game } from '../core/types';
 import { listing } from '../web/listing';
 import { statusText, teamNames, winner } from './format';
@@ -32,7 +33,7 @@ export const MineDot = () => <span className="mine-dot" role="img" aria-label="f
 /** The league's tag for a special game ("NBA Cup", "ALDS - Game 1"); nothing for ordinary ones. */
 export function GameTag({ game }: { game: Game }) {
   const label = useLeague().game.tag?.(game);
-  return label ? <Tag variant="primary">{label}</Tag> : null;
+  return label ? <Tag variant="primary" pill>{label}</Tag> : null;
 }
 
 /** The resolved answer for one game, as a hook so cards and rows agree. */
@@ -47,7 +48,7 @@ function Block({ label, main, lit, note }: { label: string; main: string; lit: b
     <Stack gap="xSmall">
       <Divider spacing="none" />
       <Eyebrow marker={false}>{label}</Eyebrow>
-      <Text as="div" size="2xLarge" display tone={lit ? 'accent' : 'muted'}>
+      <Text as="div" size="xLarge" display tone={lit ? 'accent' : 'muted'}>
         {main}
       </Text>
       {note && <Text size="small" tone="muted">{note}</Text>}
@@ -82,122 +83,81 @@ export function WatchBlock({ game }: { game: Game }) {
   );
 }
 
-/** Two-line version for list rows: your answer (if you've set services), then what's listed. */
+/** One line for a card: your answer (if you've set services), then what's listed. */
 export function WatchInline({ game }: { game: Game }) {
   const w = useWatch(game);
   if (game.state === 'post') return null;
   const l = listing(game);
   const raw = [l.national, l.local].filter(Boolean).join(' / ');
-  if (!raw) return <Text as="span" size="small" tone="muted">Not posted yet</Text>;
+  if (!raw) return <Text as="span" size="small" tone="muted">TV not posted yet</Text>;
   const answer = w.configured && w.options.length > 0 ? w.options.map((o) => o.label).join(' · ') : null;
   const top = answer ?? l.national;
-  const below = answer ? raw : l.local;
+  const below = answer ? (answer === raw ? '' : raw) : l.local;
   return (
-    <Stack gap="3xSmall">
-      {top && <Text as="span" size="small" tone="accent">{top}</Text>}
-      {below && <Text as="span" size="xSmall" tone="muted">{below}</Text>}
-    </Stack>
+    <Text as="span" size="small" tone="muted">
+      {top && <Text as="span" size="inherit" tone="accent">{top}</Text>}
+      {top && below && ' · '}
+      {below}
+    </Text>
   );
 }
 
-/** A game you follow, big: both teams with logos and scores, the status, where to watch. */
-export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
+function TeamLine({ game: g, side, big, mine }: { game: Game; side: 'home' | 'away'; big: boolean; mine: string[] }) {
   const { shortName } = useNames();
-  const rank = useLeague().game.rank;
+  const rank = useLeague().game.rank?.(g, g[side]);
+  const abbr = g[side];
+  const score = side === 'home' ? g.homeScore : g.awayScore;
+  const rec = side === 'home' ? g.homeRecord : g.awayRecord;
   const win = winner(g);
-  const line = (side: 'home' | 'away') => {
-    const abbr = side === 'home' ? g.home : g.away;
-    const rec = side === 'home' ? g.homeRecord : g.awayRecord;
-    const score = side === 'home' ? g.homeScore : g.awayScore;
-    const tone = win !== null && win !== abbr ? 'faint' : 'default';
-    return (
-      <Row padded={false} gap="medium" start={<Logo abbr={abbr} size={56} />} end={<Text as="span" size={score === null ? 'small' : '4xLarge'} display={score !== null} mono={score === null} tone={score === null ? 'muted' : tone}>{score ?? rec ?? ''}</Text>}>
-        <Text as="span" size="4xLarge" display tone={tone} className="with-dot">
-          {side === 'home' && <Text as="span" size="inherit" tone="faint">@ </Text>}
-          {rank?.(g, abbr) && <Text as="span" size="small" mono tone="muted">{rank(g, abbr)} </Text>}
-          {abbr}
-          {mine.includes(abbr) && <MineDot />}
-        </Text>
-      </Row>
-    );
-  };
   return (
-    <Card href={`/games/${g.id}`} variant="ghost" padded={false} gap="large" className="feature">
-      <Stack direction="row" justify="between" align="center" gap="medium">
-        <Stack direction="row" align="center" gap="small">
-          <Text as="span" size="small" mono tone={g.state === 'in' ? 'accent' : 'default'}>{statusText(g)}</Text>
-          <GameTag game={g} />
-        </Stack>
-        <Text as="span" size="small" mono tone="muted">{shortName(mine.includes(g.away) ? g.away : g.home)}</Text>
+    <div className={`team-line ${win !== null && win !== abbr ? 'dim' : ''}`}>
+      <Logo abbr={abbr} size={big ? 48 : 36} />
+      <span className="team-line-name">
+        {side === 'home' && <Text as="span" size="small" tone="muted">at</Text>}
+        {rank && <Text as="span" size="small" mono tone="muted">{rank}</Text>}
+        <Text as="span" display size={big ? 'xLarge' : 'large'}>{shortName(abbr)}</Text>
+        {mine.includes(abbr) && <MineDot />}
+        {rec && <Text as="span" size="small" mono tone="muted">{rec}</Text>}
+      </span>
+      <Text as="span" display size={big ? '3xLarge' : '2xLarge'} className="team-line-score">{score ?? ''}</Text>
+    </div>
+  );
+}
+
+/**
+ * A game as a card: status, both teams with scores, the odds and how to watch. `big` for your
+ * teams. `label` names it in a series or a round ("Game 3", "Dec 14").
+ */
+export function GameCard({ game: g, mine, big = false, label }: { game: Game; mine: string[]; big?: boolean; label?: string }) {
+  return (
+    <Card href={`/games/${g.id}`} interactive className={`game-card ${g.state === 'in' ? 'live' : ''}`} gap="medium">
+      <Stack direction="row" justify="between" align="center" gap="small" wrap>
+        {g.state === 'pre' ? (
+          <Text as="span" size="small" mono tone="muted">{statusText(g)}</Text>
+        ) : (
+          <Tag variant={g.state === 'in' ? 'warning' : 'neutral'} pill>{g.state === 'in' ? `Live · ${g.detail}` : g.detail || 'Final'}</Tag>
+        )}
+        {label && <Text as="span" size="small" tone="muted">{label}</Text>}
+        <GameTag game={g} />
+        {g.venue && big && <Text as="span" size="small" tone="muted">{venueName(g)}</Text>}
       </Stack>
       <Stack gap="small">
-        {line('away')}
-        {line('home')}
+        <TeamLine game={g} side="away" big={big} mine={mine} />
+        <TeamLine game={g} side="home" big={big} mine={mine} />
       </Stack>
       <OddsInline game={g} />
-      <WatchBlock game={g} />
+      {big ? <WatchBlock game={g} /> : <WatchInline game={g} />}
     </Card>
   );
 }
 
-function Matchup({ game: g, size }: { game: Game; size: 'medium' | 'large' }) {
-  const win = winner(g);
-  const rank = useLeague().game.rank;
-  const team = (abbr: string, score: number | null) => (
-    <Stack direction="row" align="center" gap="small" as="span">
-      <Logo abbr={abbr} size={32} />
-      <Text as="span" size={size} weight="semibold" tone={win && win !== abbr ? 'faint' : 'default'}>
-        {rank?.(g, abbr) && <Text as="span" size="xSmall" mono tone="muted">{rank(g, abbr)} </Text>}
-        {abbr}
-        {score !== null && <Text as="span" size="inherit" mono> {score}</Text>}
-      </Text>
-    </Stack>
-  );
+/** Games as a grid of cards; your teams' marked. `label` names each one. */
+export function GameGrid<G extends Game>({ games, big = false, label }: { games: readonly G[]; big?: boolean; label?: (g: G, i: number) => string }) {
+  const { teams } = useLeague().prefs.usePrefs();
   return (
-    <Stack direction="row" align="center" gap="small" wrap className="game-teams">
-      {team(g.away, g.awayScore)}
-      <Text as="span" size={size} tone="muted" className="game-at">at</Text>
-      {team(g.home, g.homeScore)}
-      <GameTag game={g} />
-    </Stack>
-  );
-}
-
-/** Places a long status may break in the narrow time column of a phone: "Final/" "OT", "Post-" "poned". */
-const breakable = (s: string) =>
-  s.replace(/\//g, '/\u200b').replace(/postponed|canceled|delayed|scheduled|halftime/i, (w) => {
-    const at = { p: 4, c: 3, d: 2, s: 5, h: 4 }[w[0]!.toLowerCase()]!;
-    return `${w.slice(0, at)}\u00ad${w.slice(at)}`;
-  });
-
-/** One game in a list: time | matchup | where to watch (just time and matchup once it's over). Compact rows put the
- * watch line under the matchup. On a phone the teams are always two lines, away over home (layout.css). */
-export function GameRow({ game: g, label, compact = false }: { game: Game; label?: string; compact?: boolean }) {
-  const time = <Text as="span" size="small" mono tone={g.state === 'in' ? 'accent' : 'muted'}>{breakable(label ?? statusText(g))}</Text>;
-  if (compact) {
-    return (
-      <Row href={`/games/${g.id}`} className="game-row" start={time} startWidth="var(--ys-time-width, 4.75rem)" align="start">
-        <Matchup game={g} size="medium" />
-        <OddsInline game={g} />
-        <WatchInline game={g} />
-      </Row>
-    );
-  }
-  return (
-    <Row
-      href={`/games/${g.id}`}
-      className="game-row"
-      start={time}
-      startWidth="var(--ys-time-width, 4.75rem)"
-      gap="large"
-      detail={g.state === 'post' ? undefined : <WatchInline game={g} />}
-      detailWidth={0.7}
-    >
-      <Stack gap="xSmall">
-        <Matchup game={g} size="large" />
-        <OddsInline game={g} />
-      </Stack>
-    </Row>
+    <Grid minColumnWidth="20rem" gap="large">
+      {games.map((g, i) => <GameCard key={g.id} game={g} mine={teams} big={big} label={label?.(g, i)} />)}
+    </Grid>
   );
 }
 
@@ -206,31 +166,34 @@ export function FollowButton({ abbr, name }: { abbr: string; name: string }) {
   const { teams } = prefs.usePrefs();
   const on = teams.includes(abbr);
   return (
-    <Toggle pressed={on} onPressedChange={() => prefs.toggleTeam(abbr)} aria-label={`Follow the ${name}`}>
+    <Toggle size="small" pressed={on} onPressedChange={() => prefs.toggleTeam(abbr)} aria-label={`Follow the ${name}`}>
       {on ? 'Following' : 'Follow'}
     </Toggle>
   );
 }
 
-/** Every team, by the league's groups, each with a follow button. Names link to the team page. */
+/** Every team in a card per group, each with a follow button. Names link to the team page. */
 export function TeamList() {
   const { teamGroups } = useLeague();
   return (
-    <Stack gap="2xLarge">
+    <Grid minColumnWidth="17rem" gap="large">
       {teamGroups.map((grp) => (
-        <Stack key={grp.label} as="section" gap="small">
-          <Heading level={3} size="xLarge" tone="muted">{grp.label}</Heading>
-          <Grid minColumnWidth="21rem" gap="none" className="team-grid">
-            {[...grp.teams].sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name)).map((t) => (
-              <Row key={t.abbr} padded={false} className="team-cell" start={<Logo abbr={t.abbr} size={36} />} end={<FollowButton abbr={t.abbr} name={t.name} />}>
+        <Card key={grp.label} header={grp.label}>
+          <Stack gap="small">
+            {[...grp.teams].sort((a, b) => a.name.localeCompare(b.name)).map((t) => (
+              <Stack key={t.abbr} direction="row" align="center" justify="between" gap="small">
                 <Link href={`/teams/${t.abbr}`} className="plain">
-                  {t.city && t.city !== t.name ? `${t.city} ${t.name}` : t.name}
+                  <Stack direction="row" align="center" gap="small" as="span">
+                    <Logo abbr={t.abbr} size={32} />
+                    <Text as="span" weight="semibold" tone="inherit">{t.name}</Text>
+                  </Stack>
                 </Link>
-              </Row>
+                <FollowButton abbr={t.abbr} name={t.name} />
+              </Stack>
             ))}
-          </Grid>
-        </Stack>
+          </Stack>
+        </Card>
       ))}
-    </Stack>
+    </Grid>
   );
 }

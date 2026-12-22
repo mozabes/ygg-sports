@@ -12,14 +12,14 @@ export function SettingsPage() {
 
   return (
     <Stack gap="3xLarge">
-      <PageHeader title="Settings" size="5xLarge" subtitle={<Text as="span" tone="muted">Saved in this browser only. No account needed.</Text>} />
+      <PageHeader title="Settings" size="4xLarge" subtitle={<Text as="span" tone="muted">Saved in this browser only. No account needed.</Text>} />
 
-      <Section title="Teams you follow" divider="heavy">
+      <Section title="Teams you follow">
         <TeamList />
       </Section>
 
       {watch.markets.length > 0 && (
-        <Section title="Where you watch from" divider="heavy">
+        <Section title="Where you watch from">
           <Container size="xSmall" centered={false} gutter={false}>
             <Select label="TV market" helpText={watch.marketHelp} value={prefs.market ?? ''} onChange={(e) => store.setPrefs({ market: e.currentTarget.value || null })}>
               <option value="">Outside every team’s market</option>
@@ -31,7 +31,7 @@ export function SettingsPage() {
         </Section>
       )}
 
-      <Section title="What you have" divider="heavy">
+      <Section title="What you have">
         <Grid minColumnWidth="18rem" gap="large">
           {watch.services.map((s) => (
             <Checkbox key={s.id} label={s.label} helpText={s.help} checked={prefs.services.includes(s.id)} onChange={() => store.toggleService(s.id)} />
@@ -39,11 +39,11 @@ export function SettingsPage() {
         </Grid>
       </Section>
 
-      <Section id="odds" title="Betting odds" divider="heavy">
+      <Section id="odds" title="Betting odds">
         <Switch label="Show betting odds" helpText={ODDS_HELP} checked={prefs.odds} onChange={(e) => store.setPrefs({ odds: e.currentTarget.checked })} />
       </Section>
 
-      <Section title="Theme" divider="heavy">
+      <Section title="Theme">
         <Stack direction="row" gap="small" wrap role="group" aria-label="Theme">
           {THEME_CHOICES.map((o) => (
             <Toggle key={o.value} pressed={theme === o.value} onPressedChange={() => themes.applyTheme(o.value)}>
