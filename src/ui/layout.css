@@ -13,6 +13,9 @@
   --ygg-navbar-gap: 6px 28px;
 }
 
+/* Phones enlarge text in wide blocks, such as a "Did not play" cell across a whole box score. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
 .page {
   padding-block: var(--ys-page-padding, 40px 56px);
   min-height: var(--ys-page-min-height, calc(100dvh - 72px));
