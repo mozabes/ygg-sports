@@ -136,6 +136,21 @@ describe('places', () => {
   });
 });
 
+describe('unfinished games', () => {
+  it('finds the past days and weeks to fetch again', () => {
+    const s = createStore(':memory:');
+    const g: Game = {
+      id: '1', season: 2027, seasonType: 2, week: 6, start: '2026-12-17T01:00:00Z', day: '2026-12-16', home: 'OKC', away: 'SAC', homeScore: null, awayScore: null,
+      state: 'pre', detail: '', homeLines: [], awayLines: [], homeRecord: null, awayRecord: null, venue: null, broadcasts: [], note: null, highlight: null,
+    };
+    s.saveGames([g, { ...g, id: '2' }, { ...g, id: '3', day: '2026-12-15', week: 5, state: 'post' }, { ...g, id: '4', day: '2026-12-26', week: 7 }]);
+    expect(s.unfinishedDays('2026-12-26')).toEqual(['2026-12-16']);
+    expect(s.unfinishedWeeks('2026-12-26')).toEqual([{ season: 2027, seasonType: 2, week: 6 }]);
+    s.saveGames([{ ...g, state: 'post' }, { ...g, id: '2', state: 'post' }]);
+    expect(s.unfinishedDays('2026-12-26')).toEqual([]);
+  });
+});
+
 describe('status', () => {
   it('says when a game was last saved', () => {
     const s = createStore(':memory:');

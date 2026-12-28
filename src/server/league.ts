@@ -176,7 +176,14 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
     if (rows.length >= league.teamCount) store.saveStandings(easternDay(), rows);
   }
 
-  /** The regular full sync: the schedule around now, new boxes, standings. */
+  /** Refetches older days or weeks left with unfinished games, which the regular sync no longer reaches. */
+  async function syncUnfinished(): Promise<void> {
+    const before = addDays(easternDay(), -1);
+    if (weeks) for (const { season: s, ...w } of store.unfinishedWeeks(before)) await syncWeeks(s, [w]);
+    else for (const d of store.unfinishedDays(before)) await syncDays(d, 1);
+  }
+
+  /** The regular full sync: the schedule around now, older games never finished, new boxes, standings. */
   async function syncFull(): Promise<G[]> {
     let games: G[];
     if (weeks) games = await syncAroundCurrent();
@@ -185,6 +192,7 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
       games = await syncDays(addDays(easternDay(), -1), 9);
       if (league.nextSlate) store.saveGames(await espn.nextSlate());
     }
+    await syncUnfinished();
     await syncBoxes();
     await syncStandings();
     return games;

@@ -237,6 +237,13 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
     nextGameDay: (d: string) => day('SELECT MIN(day) AS d FROM games WHERE day > ?', d),
     /** The last day before `d` that had games. */
     lastGameDay: (d: string) => day('SELECT MAX(day) AS d FROM games WHERE day < ?', d),
+    /** Days before `d` with a game not yet final: the server was off, or missed the final. */
+    unfinishedDays: (d: string): string[] =>
+      (db.prepare("SELECT DISTINCT day FROM games WHERE state <> 'post' AND day < ? ORDER BY day").all(d) as Row[]).map((r) => String(r.day)),
+    /** The same, as weeks. */
+    unfinishedWeeks: (d: string): (WeekRef & { season: number })[] =>
+      (db.prepare(`SELECT DISTINCT season, season_type AS t, week AS w FROM games WHERE state <> 'post' AND week IS NOT NULL AND day < ?
+                   ORDER BY season, season_type, week`).all(d) as Row[]).map((r) => ({ season: Number(r.season), seasonType: Number(r.t), week: Number(r.w) })),
     /** A team's games in a season, preseason left out. */
     gamesForTeam: (team: string, season: number) =>
       games('WHERE g.season = ? AND g.season_type <> 1 AND (g.home = ? OR g.away = ?) ORDER BY g.start', season, team, team),
