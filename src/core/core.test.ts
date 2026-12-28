@@ -3,6 +3,7 @@ import type { Game, Odds } from './types';
 import { placeName, venueName } from './places';
 import { describe, expect, it } from 'vitest';
 import { addDays, easternDay, isDay } from './days';
+import { isLive, isUpcoming } from './upcoming';
 import { resolvePassWatch, resolveListedWatch, type PassRules } from './watch';
 
 describe('days', () => {
@@ -18,6 +19,20 @@ describe('days', () => {
     expect(isDay('2026-12-10')).toBe(true);
     expect(isDay('2026-13-10')).toBe(false);
     expect(isDay('12/10/2026')).toBe(false);
+  });
+});
+
+describe('upcoming and live', () => {
+  const now = new Date('2026-12-28T04:00:00Z'); // Dec 27, 11 PM ET
+  it('never counts a past day as upcoming', () => {
+    expect(isUpcoming({ state: 'pre', day: '2026-12-16' }, now)).toBe(false);
+    expect(isUpcoming({ state: 'pre', day: '2026-12-27' }, now)).toBe(true);
+    expect(isUpcoming({ state: 'pre', day: '2026-12-29' }, now)).toBe(true);
+    expect(isUpcoming({ state: 'post', day: '2026-12-27' }, now)).toBe(false);
+  });
+  it('lets a late game run past midnight, but not for days', () => {
+    expect(isLive({ state: 'in', day: '2026-12-26' }, now)).toBe(true);
+    expect(isLive({ state: 'in', day: '2026-12-16' }, now)).toBe(false);
   });
 });
 

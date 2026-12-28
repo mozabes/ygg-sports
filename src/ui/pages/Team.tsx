@@ -1,5 +1,6 @@
 import { EmptyState, Grid, Link, PageHeader, Row, RowList, Section, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
 import { useParams } from 'react-router';
+import { isLive, isUpcoming } from '../../core/upcoming';
 import { useStandings, useTeamGames } from '../api';
 import { FollowButton, GameCard, Logo, useNames } from '../components';
 import { formatShortDay, startTime } from '../format';
@@ -18,8 +19,8 @@ export function TeamPage() {
 
   const games = data?.games ?? [];
   const played = games.filter((g) => g.state === 'post' && g.homeScore !== null).reverse();
-  const live = games.find((g) => g.state === 'in');
-  const upcoming = games.filter((g) => g.state === 'pre');
+  const live = games.find((g) => isLive(g));
+  const upcoming = games.filter((g) => isUpcoming(g));
   const next = live ?? upcoming[0];
   const rows = standings?.rows ?? [];
   const s = rows.find((r) => r.team === abbr);

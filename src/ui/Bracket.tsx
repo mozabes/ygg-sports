@@ -7,6 +7,7 @@ import { Card, Heading, Text } from '@mozabes/ygg-ui';
 import type { Bracket as BracketModel, BracketSlot, Matchup } from '../core/bracket';
 import { venueName } from '../core/places';
 import type { Game } from '../core/types';
+import { isLive, isUpcoming } from '../core/upcoming';
 import { Logo, MineDot, useNames } from './components';
 import { formatShortDay, formatWeekday, startTime } from './format';
 import { useLeague } from './league';
@@ -71,7 +72,7 @@ function slots<G extends Game>(list: Matchup<G>[], last: boolean): { m?: Matchup
 
 /** The game a matchup card links to and describes: the one on now, else the next, else the last. */
 function focusGame<G extends Game>(m: Matchup<G>): G | undefined {
-  return m.games.find((g) => g.state === 'in') ?? m.games.find((g) => g.state === 'pre') ?? m.games.at(-1);
+  return m.games.find((g) => isLive(g)) ?? m.games.find((g) => isUpcoming(g)) ?? m.games.at(-1);
 }
 
 export function MatchupCard<G extends Game>({ m, mine }: { m: Matchup<G>; mine: string[] }) {
