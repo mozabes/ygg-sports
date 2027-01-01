@@ -36,7 +36,7 @@
 }
 
 /* A card's top edge carries the league's rule. */
-:where(.page) [data-slot='card'] { border-top: var(--ys-card-top, 1px solid var(--ygg-card-border-color)); }
+:where(.page) [data-slot='card'] { border-top: var(--ys-card-top, 1px solid var(--ygg-card-border-color, var(--ygg-panel-border-color))); }
 
 /* Section headings, one size on every page. */
 .page > main section > div > h2 { font-size: var(--ygg-font-size-x-large); }

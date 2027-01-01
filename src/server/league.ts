@@ -380,6 +380,8 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
       const abbr = c.req.param('abbr').toUpperCase();
       const s = Number(c.req.query('season') ?? season());
       const games = store.gamesForTeam(abbr, s);
+      // Between seasons: the finished one, then the next one's schedule once it's out.
+      if (!c.req.query('season') && games.every((g) => g.state === 'post')) games.push(...store.gamesForTeam(abbr, s + 1));
       return c.json({ team: abbr, season: s, games, ...(league.teamStats ? { stats: store.teamStatsBySeason(abbr, s) } : {}) });
     });
 

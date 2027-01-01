@@ -104,13 +104,13 @@ export function TeamPage() {
                 key={g.id}
                 href={`/games/${g.id}`}
                 start={<Text as="span" size="small" mono tone="muted">{formatShortDay(g.day)}</Text>}
-                startWidth="4.75rem"
-                gap="large"
+                startWidth="3.75rem"
+                gap="medium"
                 end={<Text as="span" size="small" mono tone="muted">{statusText(g)}</Text>}
               >
                 <Stack direction="row" align="center" gap="small">
                   <Logo abbr={g.home === abbr ? g.away : g.home} size={32} />
-                  <Text as="span" size="large" weight="semibold" lines={1}>{g.home === abbr ? `vs ${shortName(g.away)}` : `at ${shortName(g.home)}`}</Text>
+                  <Text as="span" weight="semibold">{g.home === abbr ? `vs ${shortName(g.away)}` : `at ${shortName(g.home)}`}</Text>
                 </Stack>
               </Row>
             ))}
