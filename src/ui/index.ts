@@ -16,3 +16,4 @@ export * from './pages/Standings';
 export * from './pages/Team';
 export * from './pages/Week';
 export * from './Shell';
+export * from './SportMenu';

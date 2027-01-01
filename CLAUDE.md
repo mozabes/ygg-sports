@@ -9,6 +9,7 @@ with its own code. Public (MIT), like the apps.
 ```bash
 npm install            # dev deps only (types, vitest, ygg-ui, router, query); the apps bring their own
 npm run typecheck && npm test
+npm run dev            # the ygg-sports site on :5208 (npm run build -> site/dist)
 ```
 
 ## What's here
@@ -45,6 +46,12 @@ npm run typecheck && npm test
   pages (Day, Week, Game, Team, Standings, Settings, About, and Playoffs at the league's
   `bracket.path` when it gives a `bracket`), `Bracket` / `MatchupCard` (own CSS, `bracket.css`), formatters, and the layout pieces
   (`SportsShell`, `Masthead`, `DayNav`).
+- **The menu of sports** (`src/core/sports.ts`, `src/ui/SportMenu.tsx`): `SPORTS` is the one list of
+  leagues and their addresses. `Masthead` puts the sport's icon at the right of every app's bar, which opens the list (a hamburger and a row of sports were tried and disliked), so a new
+  league added there reaches all of them on their next deploy. On a dev server its links go to the other dev servers.
+- **`site/`**: ygg-sports.mikeobrien.io, one page of cards linking to each sport, each card in its own
+  app's look (`looks.ts`, copied by hand from the apps' theme.css). GitHub Pages, on a push to master.
+  Its packages (vite, fonts) are dev dependencies here; the apps never import it.
 - **`/ui/layout.css`** (every app) and **`/ui/content.css`** (every app but the NFL, which has its
   own layouts): the NFL's card layout for the rest, with default tokens. Each league keeps
   a style of its own in theme.css: fonts, corners, rule lines (`--ys-card-top`) and colours, not just colours. Values that differ by app are `--ys-*` custom properties set in

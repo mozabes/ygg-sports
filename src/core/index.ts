@@ -6,3 +6,4 @@ export * from './upcoming';
 export * from './watch';
 export * from './weeks';
 export * from './bracket';
+export * from './sports';

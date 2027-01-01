@@ -23,5 +23,5 @@
       "csstype": ["./node_modules/csstype"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "site"]
 }

@@ -13,14 +13,16 @@
     "./ui/content.css": "./src/ui/content.css"
   },
   "scripts": {
+    "dev": "vite --config site/vite.config.ts",
+    "build": "vite build --config site/vite.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "peerDependencies": {
     "@mozabes/ygg-ui": "*",
+    "@tanstack/react-query": "^5",
     "react": "^19",
-    "react-router": "^7",
-    "@tanstack/react-query": "^5"
+    "react-router": "^7"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -34,13 +36,24 @@
     }
   },
   "devDependencies": {
+    "@fontsource/anton": "^6.0.2",
+    "@fontsource/archivo": "^6.0.2",
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "@fontsource/big-shoulders-display": "^6.0.2",
+    "@fontsource/graduate": "^6.0.2",
+    "@fontsource/roboto-slab": "^6.0.2",
+    "@fontsource/saira-condensed": "^6.0.1",
     "@mozabes/ygg-ui": "file:../ygg-ui",
     "@tanstack/react-query": "^5.108.7",
     "@types/node": "^22.15.0",
     "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-router": "^7.18.7",
     "typescript": "~6.0.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "dependencies": {
