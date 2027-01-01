@@ -198,6 +198,35 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
     return games;
   }
 
+  /**
+   * The rest of the season's schedule, as far as the source has it. By week: every week left. By day: a month a
+   * request, until two months in a row are empty after the first games (the offseason), a year at most.
+   */
+  async function syncSeason(): Promise<number> {
+    if (weeks) {
+      const { season: s, week } = await liveWeek();
+      const from = weeks.ALL_WEEKS.findIndex((w) => week && weeks.sameWeek(w, week));
+      return (await syncWeeks(s, weeks.ALL_WEEKS.slice(Math.max(0, from)), 500)).length;
+    }
+    const today = easternDay();
+    let total = 0;
+    let empty = 0;
+    for (let i = 0; i < 12; i++) {
+      const at = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1 + i, 1));
+      const month = at.toISOString().slice(0, 7);
+      const games = await espn.scoreboardMonth(month);
+      empty = games.length > 0 ? 0 : empty + 1;
+      if (games.length > 0) {
+        saveFetched(games);
+        store.dropUnlisted(month, today, games);
+        total += games.length;
+      }
+      if (total > 0 && empty === 2) break;
+      await sleep(500);
+    }
+    return total;
+  }
+
   /* ---------------------------------------------------------------- highlights */
 
   /** Matches every stored upload to games. Local only, no API calls, so it is safe to run often. */
@@ -233,7 +262,9 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
   const ODDS_EVERY_MS = 10 * 60 * 1000;
   const FEED_EVERY_MS = 10 * 60 * 1000;
   const BACKFILL_EVERY_MS = 6 * 60 * 60 * 1000;
-  const last = { full: 0, near: 0, feed: 0, backfill: 0 };
+  // The whole season's schedule: start times and broadcasters far off change now and then.
+  const SEASON_EVERY_MS = 24 * 60 * 60 * 1000;
+  const last = { full: 0, near: 0, season: 0, feed: 0, backfill: 0 };
   let running = false;
 
   /** A game counts as live from two minutes before it starts until the source calls it final. */
@@ -284,6 +315,13 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
         await syncFull();
         last.full = last.near = t;
         console.log('[sync] full sync done');
+        return;
+      }
+      if (t - last.season > SEASON_EVERY_MS) {
+        last.season = t - SEASON_EVERY_MS + NEAR_EVERY_MS; // after an error, again in an hour
+        const n = await syncSeason();
+        last.season = t;
+        console.log(`[sync] season schedule: ${n} games`);
         return;
       }
       // Highlights: a channel's feed holds only its newest 15 uploads, so poll it often; the API
@@ -362,17 +400,17 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
       };
       return c.json(body);
     });
-  } else {
-    api.get('/games', (c) => {
-      const day = c.req.query('day') ?? easternDay();
-      if (!isDay(day)) return c.json({ error: 'day must be YYYY-MM-DD' }, 400);
-      const games = store.gamesOnDay(day);
-      // An empty day says where the next slate is (or, in the offseason, where the last one was).
-      const nextDay = games.length === 0 ? store.nextGameDay(day) : null;
-      const body: DayResponse<G> = { day, games, nextDay, ...(games.length === 0 && !nextDay ? { lastDay: store.lastGameDay(day) } : {}) };
-      return c.json(body);
-    });
   }
+  // By day, in leagues scheduled by week too: ygg-sports' front page shows one day of every sport.
+  api.get('/games', (c) => {
+    const day = c.req.query('day') ?? easternDay();
+    if (!isDay(day)) return c.json({ error: 'day must be YYYY-MM-DD' }, 400);
+    const games = store.gamesOnDay(day);
+    // An empty day says where the next slate is (or, in the offseason, where the last one was).
+    const nextDay = games.length === 0 ? store.nextGameDay(day) : null;
+    const body: DayResponse<G> = { day, games, nextDay, ...(games.length === 0 && !nextDay ? { lastDay: store.lastGameDay(day) } : {}) };
+    return c.json(body);
+  });
   // A season's postseason games and the standings that seeded it: this season's latest snapshot,
   // or a past season's final standings from ESPN (cached).
   const pastStandings = shortCache((s) => espn.standings(Number(s)), [] as S[], 10 * 60_000);
@@ -440,14 +478,15 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
     : 'usage: cli.ts sync | backfill <from YYYY-MM-DD> [to YYYY-MM-DD] | highlights | highlights:report';
 
   /**
-   * npm run sync          the schedule around now, boxes, standings, highlights
+   * npm run sync          the schedule around now and for the rest of the season, boxes, standings, highlights
    * npm run backfill      by day: every day from <from> to yesterday (or <to>); by week: a whole season. Then boxes.
    */
   async function cli([cmd, a, b]: string[]): Promise<void> {
     if (cmd === 'sync') {
       const games = await syncFull();
+      const ahead = await syncSeason();
       const hl = (await highlights.syncRecent()) + (await highlights.backfill());
-      console.log(`${games.length} games, boxes and standings saved, ${hl} highlights`);
+      console.log(`${games.length} games around now, ${ahead} for the rest of the season, boxes and standings saved, ${hl} highlights`);
     } else if (cmd === 'backfill' && weeks) {
       const s = a ? Number(a) : (await liveWeek()).season;
       console.log(`backfilling the ${s} season, week by week`);
@@ -475,7 +514,7 @@ export function createSportsServer<G extends Game, S extends StandingBase>(leagu
     }
   }
 
-  return { app, store, espn, env, start, cli, syncFull };
+  return { app, store, espn, env, start, cli, syncFull, syncSeason };
 }
 
 export type AppType = ReturnType<typeof createSportsServer>['app'];

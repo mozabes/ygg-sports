@@ -8,6 +8,7 @@ import type { BracketSpec } from '../core/bracket';
 import type { Game, Highlight, PlayerGroup, PlayerLine, StandingBase } from '../core/types';
 import type { WatchPrefs, WatchResult } from '../core/watch';
 import type { Weeks } from '../core/weeks';
+import { BASE } from '../web/base';
 import type { createPrefs } from '../web/prefs';
 import type { createTheme } from '../web/theme';
 
@@ -162,10 +163,19 @@ export interface UiLeague<G extends Game = Game, S extends StandingBase = Standi
 }
 
 const LeagueContext = createContext<UiLeague | null>(null);
+const BaseContext = createContext(BASE);
 
-export function LeagueProvider({ league, children }: { league: UiLeague<any, any, any>; children: ReactNode }) {
-  return <LeagueContext.Provider value={league}>{children}</LeagueContext.Provider>;
+/** `base` is the league's folder when its pieces are used outside its own app: "/nba/" on ygg-sports' front page. */
+export function LeagueProvider({ league, base = BASE, children }: { league: UiLeague<any, any, any>; base?: string; children: ReactNode }) {
+  return (
+    <BaseContext.Provider value={base}>
+      <LeagueContext.Provider value={league}>{children}</LeagueContext.Provider>
+    </BaseContext.Provider>
+  );
 }
+
+/** The folder the league's own files (logos) are in. */
+export const useBase = () => useContext(BaseContext);
 
 /** The app's league. Pages are typed loosely; the league's own functions know their game and row types. */
 export function useLeague<G extends Game = Game, S extends StandingBase = StandingBase, Svc extends string = string>(): UiLeague<G, S, Svc> {

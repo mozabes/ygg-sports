@@ -1,9 +1,11 @@
-/* The ygg-sports site's own look, as ygg-ui tokens. The frame, bar, and footer are ../../src/ui/layout.css;
-   each card's look is in looks.ts. */
+/* The front page's own look, as ygg-ui tokens, over ../../src/ui/layout.css and content.css. Each sport keeps its own
+   look in its folder. */
 :root {
   --ygg-font-sans: 'Archivo', system-ui, sans-serif;
   --ygg-font-display: 'Archivo', system-ui, sans-serif;
+  --ygg-font-mono: 'Archivo', system-ui, sans-serif;
   --ygg-heading-font-weight: 800;
+  --ygg-heading-text-transform: none;
   --ys-foot-font: var(--ygg-font-sans);
 }
 /* Always dark: the page has no settings to pick a theme in. */
@@ -19,7 +21,4 @@
   --ygg-navbar-background: #14161a;
 }
 
-.sport > [data-slot="card-body"] { padding: 28px 24px; }
-.sport img { flex: none; }
-.sport-name { margin: 0; font-size: 34px; line-height: 1.15; letter-spacing: 0.02em; }
-.sport-text { margin: 8px 0 0; line-height: 1.5; opacity: 0.85; }
+.sport-heading { display: inline-flex; align-items: center; gap: 14px; }

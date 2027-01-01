@@ -55,6 +55,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   header nav[aria-label="Main"] { justify-content: space-between; column-gap: 12px; }
   div:has(> .day-nav) { flex: 1 1 100%; }
   .day-nav { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .day-pick { grid-column: 1 / -1; }
   .day-nav > a { justify-content: center; min-width: 0; padding-inline: 4px; white-space: nowrap; }
   .game-log :is(th, td) { font-size: 14px; }
   .game-log th { letter-spacing: 0; }

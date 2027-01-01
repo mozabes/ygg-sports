@@ -1,9 +1,11 @@
 /** The data hooks every app shares: one per endpoint of the shared server. */
 import { useQuery } from '@tanstack/react-query';
+import { BASE } from '../web/base';
 import type { DayResponse, Game, GameDetail, PostseasonResponse, StandingBase, StandingsResponse, StatusResponse, TeamGamesResponse, WeekResponse } from '../core/types';
 
-export async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`/api${path}`);
+/** `base` is the sport's folder when asking from outside it ("/nba/"). */
+export async function getJson<T>(path: string, base = BASE): Promise<T> {
+  const res = await fetch(`${base}api${path}`);
   if (!res.ok) throw new Error(`${res.status} ${path}`);
   return res.json() as Promise<T>;
 }
@@ -18,14 +20,14 @@ export const liveInterval = (games: Game[] | undefined) => {
 const kept = {
   get<T>(path: string): T | undefined {
     try {
-      return (JSON.parse(sessionStorage.getItem(`api:${path}`) ?? 'null') as T | null) ?? undefined;
+      return (JSON.parse(sessionStorage.getItem(`api:${BASE}${path}`) ?? 'null') as T | null) ?? undefined;
     } catch {
       return undefined;
     }
   },
   set(path: string, body: unknown) {
     try {
-      sessionStorage.setItem(`api:${path}`, JSON.stringify(body));
+      sessionStorage.setItem(`api:${BASE}${path}`, JSON.stringify(body));
     } catch {
       /* storage full or off: the next refresh starts from empty */
     }

@@ -14,7 +14,8 @@
   },
   "scripts": {
     "dev": "vite --config site/vite.config.ts",
-    "build": "vite build --config site/vite.config.ts",
+    "build": "node site/build.mjs",
+    "preview": "vite preview --config site/vite.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -36,13 +37,7 @@
     }
   },
   "devDependencies": {
-    "@fontsource/anton": "^6.0.2",
     "@fontsource/archivo": "^6.0.2",
-    "@fontsource/barlow-condensed": "^6.0.2",
-    "@fontsource/big-shoulders-display": "^6.0.2",
-    "@fontsource/graduate": "^6.0.2",
-    "@fontsource/roboto-slab": "^6.0.2",
-    "@fontsource/saira-condensed": "^6.0.1",
     "@mozabes/ygg-ui": "file:../ygg-ui",
     "@tanstack/react-query": "^5.108.7",
     "@types/node": "^22.15.0",

@@ -1,9 +1,10 @@
-import { EmptyState, Grid, Link, PageHeader, Row, RowList, Section, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
+import { Button, EmptyState, Grid, Link, PageHeader, Row, RowList, Section, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
+import { useState } from 'react';
 import { useParams } from 'react-router';
 import { isLive, isUpcoming } from '../../core/upcoming';
 import { useStandings, useTeamGames } from '../api';
 import { FollowButton, GameCard, Logo, useNames } from '../components';
-import { formatShortDay, startTime } from '../format';
+import { formatShortDay, statusText } from '../format';
 import { useLeague } from '../league';
 
 /** One team: record, the next game, the game log, what's coming. */
@@ -15,6 +16,7 @@ export function TeamPage() {
   const { data, isPending } = useTeamGames(abbr);
   const standings = useStandings().data;
   const { teams } = league.prefs.usePrefs();
+  const [all, setAll] = useState(false);
   if (!t) return <EmptyState title="No such team" />;
 
   const games = data?.games ?? [];
@@ -22,6 +24,7 @@ export function TeamPage() {
   const live = games.find((g) => isLive(g));
   const upcoming = games.filter((g) => isUpcoming(g));
   const next = live ?? upcoming[0];
+  const coming = upcoming.slice(next === upcoming[0] ? 1 : 0);
   const rows = standings?.rows ?? [];
   const s = rows.find((r) => r.team === abbr);
 
@@ -93,17 +96,17 @@ export function TeamPage() {
         )}
       </Section>
 
-      {upcoming.length > 1 && (
+      {coming.length > 0 && (
         <Section title="Coming up" size="large">
           <RowList>
-            {upcoming.slice(next === upcoming[0] ? 1 : 0, 11).map((g) => (
+            {(all ? coming : coming.slice(0, 10)).map((g) => (
               <Row
                 key={g.id}
                 href={`/games/${g.id}`}
                 start={<Text as="span" size="small" mono tone="muted">{formatShortDay(g.day)}</Text>}
                 startWidth="4.75rem"
                 gap="large"
-                end={<Text as="span" size="small" mono tone="muted">{startTime(g.start)}</Text>}
+                end={<Text as="span" size="small" mono tone="muted">{statusText(g)}</Text>}
               >
                 <Stack direction="row" align="center" gap="small">
                   <Logo abbr={g.home === abbr ? g.away : g.home} size={32} />
@@ -112,6 +115,9 @@ export function TeamPage() {
               </Row>
             ))}
           </RowList>
+          {!all && coming.length > 10 && (
+            <Button onClick={() => setAll(true)} style={{ marginTop: 24 }}>Show all {coming.length} games</Button>
+          )}
         </Section>
       )}
     </Stack>

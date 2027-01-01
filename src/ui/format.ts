@@ -37,7 +37,11 @@ export function dayTitle(day: string, words: UiLeague['days']): string {
 
 /** "Final", "Q3 5:42", "Postponed", or the start time. */
 export function statusText(g: Game): string {
-  if (g.state === 'pre') return /postpon|cancel|delay/i.test(g.detail) ? g.detail : startTime(g.start);
+  if (g.state === 'pre') {
+    if (/postpon|cancel|delay/i.test(g.detail)) return g.detail;
+    // A day with no time yet: ESPN says TBD and parks the game at midnight Eastern.
+    return /TBD/i.test(g.detail) ? 'Time TBD' : startTime(g.start);
+  }
   return g.detail;
 }
 

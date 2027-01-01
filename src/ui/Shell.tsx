@@ -1,6 +1,7 @@
 import { BrowserRouter, Link as RouterLink, useLocation } from 'react-router';
 import { Container, Link, LinkProvider, matchHref, SiteFooter, Stack, Text, type LinkComponentProps } from '@mozabes/ygg-ui';
 import type { ReactNode } from 'react';
+import { BASE } from '../web/base';
 
 /** ygg-ui renders every internal link (Link, Button href, Card href) through the router. */
 function AppLink({ href, download, ...rest }: LinkComponentProps) {
@@ -39,20 +40,22 @@ export interface SportsShellProps {
   /** The app's `<Masthead>`: runs the full width above the page column, and sticks. */
   masthead: ReactNode;
   /** Who the highlights come from, in the footer: "the NBA", "MLB". */
-  highlightsFrom: string;
+  highlightsFrom?: string;
+  /** In place of the footer every league has. */
+  footer?: ReactNode;
   /** The app's `<Routes>`. */
   children: ReactNode;
 }
 
 /** Router, routed links, the page column, the masthead, `<main>` and the footer. */
-export function SportsShell({ masthead, highlightsFrom, children }: SportsShellProps) {
+export function SportsShell({ masthead, highlightsFrom = '', footer, children }: SportsShellProps) {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={BASE}>
       <Routing>
         {masthead}
         <Container size="custom" className="page">
           <main>{children}</main>
-          <SportsFooter highlightsFrom={highlightsFrom} />
+          {footer ?? <SportsFooter highlightsFrom={highlightsFrom} />}
         </Container>
       </Routing>
     </BrowserRouter>

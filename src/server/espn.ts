@@ -233,6 +233,9 @@ export function createEspn<G extends Game, S extends StandingBase>(o: EspnOption
     /** Every game on one Eastern day (YYYY-MM-DD). ESPN takes one date per request. */
     scoreboard: async (day: string): Promise<G[]> => events(await get(sb(`dates=${day.replaceAll('-', '')}`))),
 
+    /** Every game of a month (YYYY-MM) in one request. ESPN answers a whole month, but not a range of days. */
+    scoreboardMonth: async (month: string): Promise<G[]> => events(await get(sb(`dates=${month.replace('-', '')}&limit=1000`))),
+
     /** The current or next slate, as ESPN answers with no date: in the offseason, its next game day. */
     nextSlate: async (): Promise<G[]> => events(await get(sb(''))),
 

@@ -163,3 +163,23 @@ describe('status', () => {
     expect(Date.parse(s.lastSavedAt()!)).toBeGreaterThan(Date.now() - 60_000);
   });
 });
+
+describe('a season schedule', () => {
+  const game = (id: string, day: string, state: Game['state'] = 'pre'): Game => ({
+    id, season: 2027, seasonType: 2, start: `${day}T20:00:00.000Z`, day, home: 'BOS', away: 'NY', homeScore: null, awayScore: null, state, detail: '',
+    homeLines: [], awayLines: [], homeRecord: null, awayRecord: null, venue: null, broadcasts: [], note: null, highlight: null,
+  });
+  it('drops games the source no longer lists, in that month and after that day only', () => {
+    const s = createStore(':memory:');
+    s.saveGames([game('past', '2027-02-01'), game('gone', '2027-02-10'), game('kept', '2027-02-11'), game('final', '2027-02-12', 'post'), game('march', '2027-03-01')]);
+    s.dropUnlisted('2027-02', '2027-02-05', [game('kept', '2027-02-11')]);
+    expect(['past', 'gone', 'kept', 'final', 'march'].filter((id) => s.gameById(id))).toEqual(['past', 'kept', 'final', 'march']);
+  });
+  it('asks for a month in one request', async () => {
+    const fetch = vi.fn(async (_url: string) => new Response('{"events":[]}'));
+    vi.stubGlobal('fetch', fetch);
+    const espn = createEspn<Game, StandingBase>({ sport: 'basketball/nba', userAgent: 't', abbrFor: () => undefined, standingsRow: () => null });
+    expect(await espn.scoreboardMonth('2027-02')).toEqual([]);
+    expect(String(fetch.mock.calls[0]?.[0])).toContain('dates=202702&limit=1000');
+  });
+});

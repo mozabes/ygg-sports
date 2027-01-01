@@ -9,7 +9,9 @@ with its own code. Public (MIT), like the apps.
 ```bash
 npm install            # dev deps only (types, vitest, ygg-ui, router, query); the apps bring their own
 npm run typecheck && npm test
-npm run dev            # the ygg-sports site on :5208 (npm run build -> site/dist)
+npm run build          # ygg-sports: the front page and all six apps into site/dist
+npm run dev            # its front page on :5208, with live data (LOCAL=1: from the servers running here)
+npm run preview        # the whole build on :5208
 ```
 
 ## What's here
@@ -47,11 +49,16 @@ npm run dev            # the ygg-sports site on :5208 (npm run build -> site/dis
   `bracket.path` when it gives a `bracket`), `Bracket` / `MatchupCard` (own CSS, `bracket.css`), formatters, and the layout pieces
   (`SportsShell`, `Masthead`, `DayNav`).
 - **The menu of sports** (`src/core/sports.ts`, `src/ui/SportMenu.tsx`): `SPORTS` is the one list of
-  leagues and their addresses. `Masthead` puts the sport's icon at the right of every app's bar, which opens the list (a hamburger and a row of sports were tried and disliked), so a new
+  leagues and their addresses (ygg-sports also needs it in `site/` and its nginx template). `Masthead` puts the sport's icon at the right of every app's bar, which opens the list (a hamburger and a row of sports were tried and disliked), so a new
   league added there reaches all of them on their next deploy. On a dev server its links go to the other dev servers.
-- **`site/`**: ygg-sports.mikeobrien.io, one page of cards linking to each sport, each card in its own
-  app's look (`looks.ts`, copied by hand from the apps' theme.css). GitHub Pages, on a push to master.
-  Its packages (vite, fonts) are dev dependencies here; the apps never import it.
+- **`site/`: ygg-sports.mikeobrien.io, every sport in one app.** The front page (`Home.tsx`) is one day of every sport,
+  your teams first, drawn with each league's own config (`leagues.ts` imports them from the apps). Each sport's app is
+  the same code built with `--base /nba/` into a folder (`build.mjs`), so its look and pages stay its own and switching
+  never leaves the site. nginx sends `/nba/api/` to the ygg-nba server; there is no server or database of its own.
+  So anything with a path must use `BASE` (`/web`), never a bare `/logos/…` or `/api/…`, and anything kept in the
+  browser needs a key with the league in it. `VITE_YGG_SPORTS` is set in these builds only.
+- **Schedules:** `syncSeason` fetches the rest of the season once a day (a month a request, or every week left) and
+  drops games the source no longer lists. `GET /games?day=` answers in every league.
 - **`/ui/layout.css`** (every app) and **`/ui/content.css`** (every app but the NFL, which has its
   own layouts): the NFL's card layout for the rest, with default tokens. Each league keeps
   a style of its own in theme.css: fonts, corners, rule lines (`--ys-card-top`) and colours, not just colours. Values that differ by app are `--ys-*` custom properties set in

@@ -1,14 +1,17 @@
 import { Button, Dropdown, Menu, MenuDivider, MenuItem } from '@mozabes/ygg-ui';
 import { ALL_SPORTS, SPORTS } from '../core/sports';
+import { BASE } from '../web/base';
 import { sportUrl } from '../web/sports';
 
-const icon = (sport: { url: string; devPort: number }) => `${sportUrl(sport)}/favicon.svg`;
+type Site = Parameters<typeof sportUrl>[0];
+
+const icon = (sport: Site) => `${sportUrl(sport)}/favicon.svg`;
 
 /** A row of the menu. The Navbar styles every link in it as a section link, so these set their own look. */
-function SportItem({ name, sport, current }: { name: string; sport: { url: string; devPort: number }; current?: boolean }) {
+function SportItem({ name, sport, current }: { name: string; sport: Site; current?: boolean }) {
   return (
     <MenuItem
-      href={sportUrl(sport)}
+      href={`${sportUrl(sport)}/`}
       label={name}
       prefix={<img src={icon(sport)} alt="" width={28} height={28} loading="lazy" />}
       aria-current={current ? 'page' : undefined}
@@ -33,7 +36,7 @@ export function SportMenu({ current }: { current: string }) {
       trigger={
         <Button circle variant="text" aria-label="Switch sport">
           {/* The page's own icon, so it's there at once. */}
-          <img src="/favicon.svg" alt="" width={28} height={28} style={{ display: 'block' }} />
+          <img src={`${BASE}favicon.svg`} alt="" width={28} height={28} style={{ display: 'block' }} />
         </Button>
       }
     >
@@ -42,7 +45,7 @@ export function SportMenu({ current }: { current: string }) {
           <SportItem key={s.name} name={s.name} sport={s} current={s.name === current} />
         ))}
         <MenuDivider />
-        <SportItem name="All sports" sport={ALL_SPORTS} />
+        <SportItem name="All sports" sport={ALL_SPORTS} current={current === ALL_SPORTS.name} />
       </Menu>
     </Dropdown>
   );

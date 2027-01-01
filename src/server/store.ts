@@ -229,6 +229,16 @@ export function createStore<G extends Game = Game, S extends StandingBase = Stan
     PLAYED,
     saveGames,
 
+    /**
+     * Drops games still to play in a month (YYYY-MM) after day `after` that its latest schedule no longer has: called
+     * off, or a playoff game that wasn't needed. A game moved to another month comes back with that month.
+     */
+    dropUnlisted(month: string, after: string, listed: G[]): void {
+      db.prepare(`DELETE FROM games WHERE state = 'pre' AND substr(day, 1, 7) = ? AND day > ?
+                  AND id NOT IN (SELECT value FROM json_each(?)) AND id NOT IN (SELECT game_id FROM highlights)
+                  AND id NOT IN (SELECT game_id FROM team_box)`).run(month, after, JSON.stringify(listed.map((g) => g.id)));
+    },
+
     /** When a game was last saved (ISO): a stand-in for the last fetch, since frozen games aren't rewritten. */
     lastSavedAt: () => day('SELECT MAX(updated_at) AS d FROM games'),
     gameById: (id: string): G | null => games('WHERE g.id = ?', id)[0] ?? null,

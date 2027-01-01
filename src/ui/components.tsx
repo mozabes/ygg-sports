@@ -5,7 +5,7 @@ import { venueName } from '../core/places';
 import type { Game } from '../core/types';
 import { listing } from '../web/listing';
 import { statusText, teamNames, winner } from './format';
-import { useLeague } from './league';
+import { useBase, useLeague } from './league';
 import { OddsInline } from './odds';
 
 /** The league's team lookups: team(abbr), teamName ("Boston Celtics"), shortName ("Celtics"). */
@@ -23,8 +23,10 @@ export function useNames() {
 export function Logo({ abbr, size = 32 }: { abbr: string; size?: number }) {
   const league = useLeague();
   const { teamName } = useNames();
+  const base = useBase();
+  const at = (src: string) => `${base}${src.slice(1)}`;
   const files = league.logo?.(abbr) ?? { src: `/logos/${abbr}.webp`, darkSrc: `/logos/${abbr}-dark.webp` };
-  return <Image src={files.src} darkSrc={files.darkSrc} alt={teamName(abbr)} fit="contain" ratio={1} width={size} height={size} style={{ width: size, height: size, flex: 'none' }} />;
+  return <Image src={at(files.src)} darkSrc={files.darkSrc && at(files.darkSrc)} alt={teamName(abbr)} fit="contain" ratio={1} width={size} height={size} style={{ width: size, height: size, flex: 'none' }} />;
 }
 
 /** The accent dot after a team you follow. */
